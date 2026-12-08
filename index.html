@@ -292,7 +292,7 @@ form{display:flex;flex-direction:column;gap:14px}
 .lib-row svg{flex:none;color:#7F93AE}
 .lib-empty{padding:28px;text-align:center;color:var(--muted);font-size:16px}
 .pd{border-radius:28px;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:0 30px 70px rgba(8,26,56,.18);animation:rise .45s ease-out both}
-.pd-head{position:sticky;top:72px;z-index:2;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px clamp(18px,3.5vw,40px);background:rgba(255,255,255,.96);border-bottom:1px solid #E6ECF5;border-radius:28px 28px 0 0}
+.pd-head{position:sticky;top:72px;z-index:2;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px clamp(18px,3.5vw,40px);background:#fff;border-bottom:1px solid #E6ECF5;border-radius:28px 28px 0 0}
 .pd-back{min-height:40px;padding:0 12px 0 14px;border:0;border-radius:12px;background:#EEF3FA;color:var(--navy);font:700 14px 'Rubik',sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
 .pd-back:hover{background:#E2EAF5}
 .pd-title{flex:1;min-width:180px;display:flex;flex-direction:column}
@@ -323,7 +323,50 @@ form{display:flex;flex-direction:column;gap:14px}
 .pd-ed{width:100%;border:0;border-radius:16px;padding:16px 18px;background:#F5F8FC;font:19px/1.9 'Rubik',sans-serif;color:var(--ink);resize:none;outline:none;box-shadow:inset 0 0 0 1px #DCE4EF;overflow:hidden}
 .pd-ed:focus{box-shadow:inset 0 0 0 2px var(--navy)}
 .pd-ed.first{font-size:21px;line-height:1.8;margin-bottom:34px}
-@media(max-width:820px){.pd-head{top:64px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ed-bar{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin-top:4px;padding-top:10px;border-top:1px solid #E6ECF5}
+.tb{width:38px;height:38px;border:0;border-radius:10px;background:transparent;color:var(--navy);display:grid;place-items:center;cursor:pointer;padding:0}
+.tb:hover{background:#EEF3FA}
+.tb[aria-pressed=true]{background:var(--navy);color:#fff}
+.tb:focus-visible,.ed-sel:focus-visible{outline:2px solid var(--navy);outline-offset:1px}
+.tb-sep{width:1px;height:24px;background:#DCE4EF;margin:0 6px}
+.ed-sel{height:38px;border:0;border-radius:10px;background:#EEF3FA;padding:0 10px;font:500 15px 'Rubik',sans-serif;color:var(--navy);cursor:pointer}
+.ed-zoom{min-width:44px;text-align:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ed-find{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0 2px}
+.ed-find input{height:40px;min-width:160px;flex:1;max-width:260px;border:0;border-radius:10px;padding:0 12px;background:#F5F8FC;font:16px 'Rubik',sans-serif;color:var(--ink);outline:none;box-shadow:inset 0 0 0 1px #DCE4EF}
+.ed-find input:focus{box-shadow:inset 0 0 0 2px var(--navy)}
+.f-n{font-size:14px;color:var(--muted);min-width:70px}
+.ed-leave{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px;padding:10px 14px;border-radius:12px;background:#FFF4DF;color:#6B4A00;font-size:15px;font-weight:500}
+.ed-leave span{flex:1;min-width:200px}
+.pd-btn.warn{background:#8A5A00;color:#fff}
+.ed-hist{flex-basis:100%;margin-top:8px;padding:12px 14px;border-radius:14px;background:#F5F8FC;max-height:340px;overflow:auto}
+.ed-hist-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;color:var(--navy);font-size:16px}
+.hv{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #E1E8F2}
+.hv div{display:flex;flex-direction:column}
+.hv b{font-size:15px;color:var(--ink)}
+.hv span{font-size:13px;color:var(--muted)}
+.pd.editing{background:#E9EEF6}
+.pd.editing .pd-body{max-width:900px;margin:28px auto;background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(8,26,56,.08),0 12px 40px rgba(8,26,56,.08);padding:clamp(24px,5vw,64px) clamp(20px,5vw,72px) 72px}
+.ed-doc{outline:none;font-size:var(--ed-size,19px);line-height:1.9;color:var(--ink);min-height:50vh;caret-color:var(--navy);-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
+.ed-doc h2{margin:1.1em 0 .25em;font-size:1.25em;font-weight:800;color:var(--navy);line-height:1.4}
+.ed-doc h3{margin:.9em 0 .2em;font-size:1.08em;font-weight:700;color:var(--navy);line-height:1.4}
+.ed-doc h2:first-child,.ed-doc h3:first-child{margin-top:0}
+.ed-doc p{margin:0}
+.ed-doc ul,.ed-doc ol{margin:0;padding:0 1.4em 0 0}
+.ed-doc li::marker{color:var(--navy)}
+.ed-doc strong,.ed-doc b{font-weight:700}
+.ed-first{width:100%;margin:0 0 30px;border:0;border-right:4px solid var(--navy);border-radius:0;padding:4px 16px 4px 0;background:transparent;font:calc(var(--ed-size,19px) + 2px)/1.8 'Rubik',sans-serif;color:var(--ink);resize:none;outline:none;overflow:hidden}
+.ed-first:focus{background:#F5F8FC}
+::highlight(ed-find){background:#FFE58A;color:inherit}
+::highlight(ed-cur){background:#FFB020;color:#000}
+.ed-status{position:sticky;bottom:0;display:flex;justify-content:space-between;gap:12px;padding:10px clamp(18px,3.5vw,40px);background:rgba(255,255,255,.97);border-top:1px solid #E6ECF5;border-radius:0 0 28px 28px;font-size:14px;color:var(--muted)}
+.ed-state.dirty{color:#8A5A00;font-weight:700}
+body.ed-focus .topbar,body.ed-focus .side{display:none}
+body.ed-focus .shell{padding:0;max-width:none}
+body.ed-focus .pd{border-radius:0;min-height:100dvh}
+body.ed-focus .pd-head{top:0;border-radius:0}
+body.ed-focus .ed-status{border-radius:0}
+@media(max-width:820px){.pd-head{top:64px}.pd.editing .pd-head{position:static}.pd.editing .pd-body{margin:12px;border-radius:8px}.tb-sep{display:none}}
 @media(max-width:820px){.shell{flex-direction:column;padding:12px}.side{position:static;width:auto;align-self:stretch;padding:8px}.side .cap{display:none}.side nav{flex-direction:row}.ws{height:calc(100dvh - 170px)}}
 @media(max-width:600px){.ws{border-radius:22px}.m{max-width:90%}.topbar{height:64px}}
 </style>
@@ -356,12 +399,27 @@ form{display:flex;flex-direction:column;gap:14px}
 <button type="button" class="pd-back" id="pd-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>כל הפרומפטים</button>
 <div class="pd-title"><h2 id="pd-name"></h2><span id="pd-meta"></span></div>
 <div class="pd-act">
-<button type="button" class="pd-btn" id="pd-cancel" hidden>ביטול</button>
+<button type="button" class="pd-btn" id="pd-hist" hidden>גרסאות קודמות</button>
+<button type="button" class="pd-btn" id="pd-cancel" hidden>סגירת העורך</button>
 <button type="button" class="pd-btn pri" id="pd-edit">עריכה</button>
 </div>
+<div class="ed-bar" id="ed-bar" role="toolbar" aria-label="כלי עריכה" hidden><button type="button" class="tb" data-a="undo" title="ביטול פעולה (Ctrl+Z)" aria-label="ביטול פעולה (Ctrl+Z)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button type="button" class="tb" data-a="redo" title="חזרה על פעולה (Ctrl+Y)" aria-label="חזרה על פעולה (Ctrl+Y)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><span class="tb-sep" aria-hidden="true"></span><label class="sr" for="ed-block">סגנון</label><select class="ed-sel" id="ed-block" title="סגנון הפסקה"><option value="p">טקסט רגיל</option><option value="h2">כותרת</option><option value="h3">תת-כותרת</option></select><span class="tb-sep" aria-hidden="true"></span><button type="button" class="tb" data-a="bold" title="מודגש (Ctrl+B)" aria-label="מודגש (Ctrl+B)" aria-pressed="false" id="ed-b"><b style="font-size:17px">B</b></button><button type="button" class="tb" data-a="insertUnorderedList" title="רשימת תבליטים" aria-label="רשימת תבליטים" aria-pressed="false" id="ed-ul"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="18" r="1.2" fill="currentColor"/></svg></button><button type="button" class="tb" data-a="insertOrderedList" title="רשימה ממוספרת" aria-label="רשימה ממוספרת" aria-pressed="false" id="ed-ol"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5l1.5-1v5M3.5 13.5c.3-1 2.5-1.2 2.5.3 0 1-2.5 2.2-2.5 3.2h2.7"/></svg></button><button type="button" class="tb" data-a="outdent" title="הקטנת הזחה (Shift+Tab)" aria-label="הקטנת הזחה (Shift+Tab)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M11 12h10M3 18h18"/><path d="m7 9-3 3 3 3"/></svg></button><button type="button" class="tb" data-a="indent" title="הגדלת הזחה (Tab)" aria-label="הגדלת הזחה (Tab)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h10M3 18h18"/><path d="m17 9 3 3-3 3"/></svg></button><button type="button" class="tb" data-a="clear" title="ניקוי עיצוב" aria-label="ניקוי עיצוב"><span style="font:700 15px Rubik,sans-serif">T<sub style="font-size:10px">×</sub></span></button><span class="tb-sep" aria-hidden="true"></span><button type="button" class="tb" data-a="find" title="חיפוש והחלפה (Ctrl+F)" aria-label="חיפוש והחלפה (Ctrl+F)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button><button type="button" class="tb" data-a="copy" title="העתקת כל ההנחיות" aria-label="העתקת כל ההנחיות"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button><span class="tb-sep" aria-hidden="true"></span><button type="button" class="tb" data-a="zout" title="הקטנת טקסט" aria-label="הקטנת טקסט"><span style="font:700 13px Rubik,sans-serif">A−</span></button><span class="ed-zoom" id="ed-zoom" aria-live="polite"></span><button type="button" class="tb" data-a="zin" title="הגדלת טקסט" aria-label="הגדלת טקסט"><span style="font:700 17px Rubik,sans-serif">A+</span></button><span class="tb-sep" aria-hidden="true"></span><button type="button" class="tb" data-a="focus" title="מצב מסך מלא (Esc ליציאה)" aria-label="מצב מסך מלא (Esc ליציאה)" aria-pressed="false" id="ed-focus-b"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+<div class="ed-find" id="ed-find" hidden>
+<label class="sr" for="f-q">חיפוש</label><input id="f-q" placeholder="חיפוש בטקסט" autocomplete="off">
+<label class="sr" for="f-r">החלפה ב</label><input id="f-r" placeholder="החלפה ב…" autocomplete="off">
+<span class="f-n" id="f-n" aria-live="polite"></span>
+<button type="button" class="pd-btn" id="f-prev" title="הקודם">הקודם</button>
+<button type="button" class="pd-btn" id="f-next" title="הבא">הבא</button>
+<button type="button" class="pd-btn" id="f-one">החלפה</button>
+<button type="button" class="pd-btn" id="f-all">החלפת הכל</button>
+<button type="button" class="pd-btn" id="f-close" aria-label="סגירת החיפוש">סגירה</button>
+</div>
+<div class="ed-leave" id="ed-leave" hidden role="alert"><span>יש שינויים שלא נשמרו. לצאת בלי לשמור?</span><button type="button" class="pd-btn" id="ed-leave-stay">להישאר</button><button type="button" class="pd-btn warn" id="ed-leave-go">לצאת בלי לשמור</button></div>
+<div class="ed-hist" id="ed-hist" hidden><div class="ed-hist-h"><b>גרסאות קודמות</b><button type="button" class="pd-btn" id="ed-hist-x">סגירה</button></div><div id="ed-hist-list"></div></div>
 <p class="pd-note" id="pd-note" hidden aria-live="polite"></p>
 </div>
 <div class="pd-body" id="pd-body"></div>
+<div class="ed-status" id="ed-status" hidden><span class="ed-state" id="ed-state"></span><span id="ed-count"></span></div>
 </section>
 <div id="v-prompts" hidden>
 <section class="ws" aria-labelledby="bot-name">
@@ -588,6 +646,7 @@ function showView(v) {
   if (v !== 'prompts' && typeof endCall === 'function') endCall();
   $('v-home').hidden = v !== 'home'; $('v-prompts').hidden = v !== 'prompts';
   $('v-lib').hidden = v !== 'lib'; $('v-pd').hidden = v !== 'pd';
+  if (v !== 'pd' && typeof toggleFocus === 'function') { pdEditing = false; edDirty = false; toggleFocus(false); }
   [['nav-prompts', v === 'prompts'], ['nav-lib', v === 'lib' || v === 'pd']].forEach(([id, on]) => { $(id).classList.toggle('on', on); if (on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current'); });
   if (v === 'prompts') { renderChat(); setTimeout(() => $('q').focus(), 50); }
   else if (v === 'home') renderGreet();
@@ -596,7 +655,7 @@ $('nav-prompts').addEventListener('click', () => { location.hash = 'prompts'; })
 $('nav-lib').addEventListener('click', () => { location.hash = 'library'; });
 
 // ---------- prompt library ----------
-let promptsCache = null, pdCur = null, pdEditing = false;
+let promptsCache = null, pdCur = null, pdEditing = false, edOrig = null, edDirty = false, findRanges = [], findIdx = -1, edLastHash = '';
 const fmtDate = iso => { try { const d = new Date(iso); return d.toLocaleDateString('he-IL', { day: 'numeric', month: 'long' }) + ', ' + d.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
 async function fetchPrompts() {
   const { data, error } = await sb.from('prompts').select('slug,title,description,body,first_message,agent_id,updated_at').order('sort');
@@ -612,68 +671,262 @@ async function renderLib() {
   box.innerHTML = promptsCache.map(p => '<button type="button" class="lib-row" data-slug="' + esc(p.slug) + '"><span class="t"><b>' + esc(p.title) + '</b><span>' + esc(p.description || '') + '</span></span><small>עודכן ' + esc(fmtDate(p.updated_at)) + '</small><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>').join('');
 }
 $('lib-list').addEventListener('click', e => { const r = e.target.closest('.lib-row'); if (r) location.hash = 'library/' + r.dataset.slug; });
-function promptHtml(t) {
-  const out = []; let ul = false;
-  const close = () => { if (ul) { out.push('</ul>'); ul = false; } };
-  String(t || '').split('\n').forEach(line => {
+
+// --- markdown <-> rich text ---
+const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+function promptHtml(t, forEditor) {
+  const out = []; let list = null;
+  const close = () => { if (list) { out.push('</' + list + '>'); list = null; } };
+  String(t || '').replace(/\r/g, '').split('\n').forEach(line => {
     const l = line.replace(/\s+$/, '');
-    if (/^#{1,3}\s/.test(l)) { close(); out.push('<h3>' + esc(l.replace(/^#{1,3}\s+/, '')) + '</h3>'); }
-    else if (/^\s*-\s/.test(l)) { if (!ul) { out.push('<ul>'); ul = true; } out.push('<li>' + esc(l.replace(/^\s*-\s+/, '')) + '</li>'); }
-    else if (!l.trim()) { close(); out.push('<div class="gap"></div>'); }
-    else { close(); out.push('<p' + (/^\s+/.test(l) ? ' class="ind"' : '') + '>' + esc(l.trim()) + '</p>'); }
+    let m;
+    if ((m = l.match(/^(#{1,3})\s+(.*)$/))) { close(); out.push(m[1].length === 1 ? '<h2>' + inl(m[2]) + '</h2>' : '<h3>' + inl(m[2]) + '</h3>'); }
+    else if ((m = l.match(/^-\s+(.*)$/))) { if (list !== 'ul') { close(); out.push('<ul>'); list = 'ul'; } out.push('<li>' + inl(m[1]) + '</li>'); }
+    else if (!l.trim()) { close(); out.push(forEditor ? '<p><br></p>' : '<div class="gap"></div>'); }
+    else { close(); const ind = (l.match(/^\s*/) || [''])[0].length; out.push('<p' + (ind ? ' data-ind="' + ind + '" style="padding-right:' + (ind / 3 * 1.6).toFixed(2) + 'em"' : '') + '>' + inl(l.trim()) + '</p>'); }
   });
   close();
   return out.join('');
 }
+function inlineMd(node) {
+  let s = '';
+  node.childNodes.forEach(n => {
+    if (n.nodeType === 3) s += n.nodeValue;
+    else if (n.nodeName === 'BR') { if (n.nextSibling) s += ' '; }
+    else if (n.nodeName === 'B' || n.nodeName === 'STRONG' || (n.style && +n.style.fontWeight >= 600)) { const t = inlineMd(n); s += t.trim() ? '**' + t.trim() + '**' + (/\s$/.test(t) ? ' ' : '') : t; }
+    else s += inlineMd(n);
+  });
+  return s.replace(/ /g, ' ');
+}
+function docToMd(doc) {
+  const lines = [];
+  const block = el => {
+    const tag = el.nodeName;
+    if (el.nodeType === 3) { if (el.nodeValue.trim()) lines.push(el.nodeValue.trim()); return; }
+    if (tag === 'H1' || tag === 'H2') lines.push('# ' + inlineMd(el).trim());
+    else if (/^H[3-6]$/.test(tag)) lines.push('## ' + inlineMd(el).trim());
+    else if (tag === 'UL' || tag === 'OL') [...el.children].forEach((li, i) => lines.push((tag === 'UL' ? '- ' : (i + 1) + '. ') + inlineMd(li).trim()));
+    else if (tag === 'DIV' && el.querySelector('p,h1,h2,h3,ul,ol,div')) [...el.childNodes].forEach(block);
+    else { const t = inlineMd(el).trim(); const ind = +(el.dataset && el.dataset.ind) || 0; lines.push(t ? ' '.repeat(ind) + t : ''); }
+  };
+  [...doc.childNodes].forEach(block);
+  return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+// --- view ---
 function pdNote(t, kind) { const n = $('pd-note'); n.hidden = !t; n.textContent = t || ''; n.className = 'pd-note' + (kind ? ' ' + kind : ''); }
 function growEd(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+const edSize = () => { try { return +localStorage.getItem('ai-ed-size') || 19; } catch (e) { return 19; } };
 function renderPd() {
   const p = pdCur; if (!p) return;
   $('pd-name').textContent = p.title;
   $('pd-meta').textContent = (p.agent_id ? 'סוכן קולי ב-ElevenLabs · ' : '') + 'עודכן ' + fmtDate(p.updated_at);
   $('pd-edit').textContent = pdEditing ? 'שמירה' : 'עריכה';
-  $('pd-cancel').hidden = !pdEditing;
+  $('pd-cancel').hidden = !pdEditing; $('pd-hist').hidden = !pdEditing;
+  $('ed-bar').hidden = !pdEditing; $('ed-status').hidden = !pdEditing;
+  $('v-pd').classList.toggle('editing', pdEditing);
+  closeFind(); $('ed-hist').hidden = true; $('ed-leave').hidden = true;
   const b = $('pd-body');
   if (pdEditing) {
-    b.innerHTML = (p.first_message != null ? '<p class="pd-lbl"><label for="pd-first">הודעת פתיחה</label></p><textarea class="pd-ed first" id="pd-first" rows="2"></textarea>' : '')
-      + '<p class="pd-lbl"><label for="pd-ed">ההנחיות</label></p><textarea class="pd-ed" id="pd-ed"></textarea>';
-    if ($('pd-first')) { $('pd-first').value = p.first_message || ''; growEd($('pd-first')); $('pd-first').addEventListener('input', e => growEd(e.target)); }
-    $('pd-ed').value = p.body; growEd($('pd-ed')); $('pd-ed').addEventListener('input', e => growEd(e.target));
-    $('pd-ed').focus({ preventScroll: true });
+    b.innerHTML = (p.first_message != null ? '<p class="pd-lbl"><label for="pd-first">הודעת פתיחה</label></p><textarea class="ed-first" id="pd-first" rows="1" spellcheck="false"></textarea>' : '')
+      + '<p class="pd-lbl" id="ed-lbl">ההנחיות</p><div class="ed-doc" id="ed-doc" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="ed-lbl" spellcheck="false"></div>';
+    b.style.setProperty('--ed-size', edSize() + 'px');
+    if ($('pd-first')) { $('pd-first').value = p.first_message || ''; growEd($('pd-first')); $('pd-first').addEventListener('input', e => { growEd(e.target); edChanged(); }); }
+    const doc = $('ed-doc');
+    doc.innerHTML = promptHtml(p.body, true) || '<p><br></p>';
+    try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
+    doc.addEventListener('input', edChanged);
+    doc.addEventListener('paste', e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t); });
+    doc.addEventListener('keydown', edKeys);
+    edOrig = edValue(); edDirty = false; edStatus();
+    doc.focus({ preventScroll: true });
   } else {
     b.innerHTML = (p.first_message ? '<p class="pd-lbl">הודעת פתיחה</p><p class="pd-first">' + esc(p.first_message) + '</p>' : '')
-      + '<p class="pd-lbl">ההנחיות</p><div class="pd-text">' + promptHtml(p.body) + '</div>';
+      + '<p class="pd-lbl">ההנחיות</p><div class="pd-text">' + promptHtml(p.body, false) + '</div>';
   }
 }
+function edValue() { return { body: $('ed-doc') ? docToMd($('ed-doc')) : '', first: $('pd-first') ? $('pd-first').value.trim() : undefined }; }
+function edChanged() {
+  const v = edValue();
+  edDirty = !!edOrig && (v.body !== edOrig.body || v.first !== edOrig.first);
+  edStatus(v); if (!$('ed-find').hidden) runFind();
+}
+function edStatus(v) {
+  v = v || edValue();
+  const words = (v.body.match(/[^\s#\-*]+/g) || []).length;
+  $('ed-count').textContent = words.toLocaleString('he-IL') + ' מילים · ' + v.body.length.toLocaleString('he-IL') + ' תווים';
+  $('ed-state').textContent = edDirty ? 'יש שינויים שלא נשמרו' : 'הכל שמור';
+  $('ed-state').classList.toggle('dirty', edDirty);
+  $('pd-edit').disabled = !edDirty;
+  $('ed-zoom').textContent = edSize() + 'px';
+  updateTools();
+}
+function updateTools() {
+  if (!pdEditing || !$('ed-doc')) return;
+  const sel = getSelection(); if (!sel.rangeCount || !$('ed-doc').contains(sel.anchorNode)) return;
+  let el = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+  const blk = el.closest('h1,h2,h3,li,p,div.ed-doc');
+  $('ed-block').value = !blk ? 'p' : blk.nodeName === 'H1' || blk.nodeName === 'H2' ? 'h2' : blk.nodeName === 'H3' ? 'h3' : 'p';
+  [['bold', 'ed-b'], ['insertUnorderedList', 'ed-ul'], ['insertOrderedList', 'ed-ol']].forEach(([c, id]) => { let on = false; try { on = document.queryCommandState(c); } catch (e) {} $(id).setAttribute('aria-pressed', String(on)); });
+}
+document.addEventListener('selectionchange', () => { if (pdEditing) updateTools(); });
+
+// --- toolbar actions ---
+function cmd(c, v) { $('ed-doc').focus({ preventScroll: true }); document.execCommand(c, false, v); edChanged(); }
+function selectedBlocks() {
+  const doc = $('ed-doc'), sel = getSelection(); if (!sel.rangeCount) return [];
+  const r = sel.getRangeAt(0);
+  return [...doc.querySelectorAll('p,h2,h3,li')].filter(b => r.intersectsNode(b));
+}
+function indent(d) {
+  selectedBlocks().forEach(b => {
+    if (b.nodeName !== 'P') return;
+    const ind = Math.max(0, Math.min(12, (+b.dataset.ind || 0) + d * 3));
+    if (ind) { b.dataset.ind = ind; b.style.paddingRight = (ind / 3 * 1.6).toFixed(2) + 'em'; } else { delete b.dataset.ind; b.style.paddingRight = ''; }
+  });
+  edChanged();
+}
+function setZoom(d) { const v = Math.max(15, Math.min(28, edSize() + d)); try { localStorage.setItem('ai-ed-size', v); } catch (e) {} $('pd-body').style.setProperty('--ed-size', v + 'px'); edStatus(); }
+$('ed-bar').addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+$('ed-bar').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'undo' || a === 'redo' || a === 'bold' || a === 'insertUnorderedList' || a === 'insertOrderedList') cmd(a);
+  else if (a === 'clear') { cmd('removeFormat'); cmd('formatBlock', '<p>'); }
+  else if (a === 'indent') indent(1);
+  else if (a === 'outdent') indent(-1);
+  else if (a === 'zin') setZoom(1);
+  else if (a === 'zout') setZoom(-1);
+  else if (a === 'find') openFind();
+  else if (a === 'copy') { const t = edValue().body; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => pdNote('ההנחיות הועתקו.', 'ok'), () => pdNote('לא הצלחתי להעתיק.', 'warn')); }
+  else if (a === 'focus') toggleFocus();
+});
+$('ed-block').addEventListener('change', e => cmd('formatBlock', '<' + e.target.value + '>'));
+function toggleFocus(force) {
+  const on = force === undefined ? !document.body.classList.contains('ed-focus') : force;
+  document.body.classList.toggle('ed-focus', on);
+  $('ed-focus-b').setAttribute('aria-pressed', String(on));
+}
+function edKeys(e) {
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (mod && k === 's') { e.preventDefault(); if (edDirty) $('pd-edit').click(); }
+  else if (mod && k === 'f') { e.preventDefault(); openFind(); }
+  else if (e.key === 'Tab') { e.preventDefault(); indent(e.shiftKey ? -1 : 1); }
+}
+document.addEventListener('keydown', e => {
+  if (!pdEditing) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (edDirty) $('pd-edit').click(); }
+  if (e.key === 'Escape') { if (!$('ed-find').hidden) closeFind(); else if (document.body.classList.contains('ed-focus')) toggleFocus(false); }
+});
+
+// --- find & replace ---
+function openFind() { $('ed-find').hidden = false; const s = getSelection().toString(); if (s && s.length < 60) $('f-q').value = s; $('f-q').focus(); $('f-q').select(); runFind(); }
+function closeFind() { $('ed-find').hidden = true; findRanges = []; findIdx = -1; if (window.CSS && CSS.highlights) { CSS.highlights.delete('ed-find'); CSS.highlights.delete('ed-cur'); } }
+function runFind() {
+  findRanges = []; findIdx = -1;
+  const q = $('f-q').value, doc = $('ed-doc');
+  if (q && doc) {
+    const w = document.createTreeWalker(doc, NodeFilter.SHOW_TEXT), ql = q.toLowerCase();
+    let n; while ((n = w.nextNode())) { const t = n.nodeValue.toLowerCase(); let i = t.indexOf(ql); while (i >= 0) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + q.length); findRanges.push(r); i = t.indexOf(ql, i + q.length); } }
+  }
+  if (window.CSS && CSS.highlights && window.Highlight) { CSS.highlights.set('ed-find', new Highlight(...findRanges)); CSS.highlights.delete('ed-cur'); }
+  $('f-n').textContent = q ? (findRanges.length ? findRanges.length + ' תוצאות' : 'אין תוצאות') : '';
+}
+function findGo(d) {
+  if (!findRanges.length) return;
+  findIdx = (findIdx + d + findRanges.length) % findRanges.length;
+  const r = findRanges[findIdx];
+  if (window.CSS && CSS.highlights && window.Highlight) CSS.highlights.set('ed-cur', new Highlight(r));
+  const rect = r.getBoundingClientRect(); window.scrollBy({ top: rect.top - innerHeight / 2, behavior: 'smooth' });
+  $('f-n').textContent = (findIdx + 1) + ' מתוך ' + findRanges.length;
+}
+function replaceRange(r, text) { const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); document.execCommand('insertText', false, text); }
+$('f-q').addEventListener('input', runFind);
+$('f-q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); findGo(e.shiftKey ? -1 : 1); } });
+$('f-next').addEventListener('click', () => findGo(1));
+$('f-prev').addEventListener('click', () => findGo(-1));
+$('f-close').addEventListener('click', closeFind);
+$('f-one').addEventListener('click', () => {
+  if (!findRanges.length) return;
+  if (findIdx < 0) findIdx = 0;
+  $('ed-doc').focus({ preventScroll: true }); replaceRange(findRanges[findIdx], $('f-r').value); edChanged(); if (findRanges.length) findGo(0);
+});
+$('f-all').addEventListener('click', () => {
+  if (!findRanges.length) return;
+  const n = findRanges.length; $('ed-doc').focus({ preventScroll: true });
+  for (let i = findRanges.length - 1; i >= 0; i--) replaceRange(findRanges[i], $('f-r').value);
+  edChanged(); $('f-n').textContent = 'הוחלפו ' + n;
+});
+
+// --- versions ---
+$('pd-hist').addEventListener('click', async () => {
+  const box = $('ed-hist');
+  if (!box.hidden) { box.hidden = true; return; }
+  box.hidden = false; $('ed-hist-list').innerHTML = '<p class="lib-empty">טוען…</p>';
+  const { data, error } = await sb.from('prompt_versions').select('id,body,first_message,saved_at').eq('slug', pdCur.slug).order('created_at', { ascending: false }).limit(30);
+  if (error) { $('ed-hist-list').innerHTML = '<p class="lib-empty">לא הצלחתי לטעון את הגרסאות.</p>'; return; }
+  const rows = [{ id: 'cur', saved_at: pdCur.updated_at, body: pdCur.body, first_message: pdCur.first_message, cur: true }].concat(data || []);
+  box._rows = rows;
+  $('ed-hist-list').innerHTML = rows.map((r, i) => '<div class="hv"><div><b>' + (r.cur ? 'הגרסה השמורה עכשיו' : esc(fmtDate(r.saved_at))) + '</b><span>' + (r.cur ? esc(fmtDate(r.saved_at)) : (r.body.match(/[^\s#\-*]+/g) || []).length + ' מילים') + '</span></div><button type="button" class="pd-btn" data-i="' + i + '">טעינה לעורך</button></div>').join('')
+    + (rows.length === 1 ? '<p class="lib-empty">עוד אין גרסאות קודמות. כל שמירה תשמור כאן את הגרסה שלפניה.</p>' : '');
+});
+$('ed-hist-list').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  const r = $('ed-hist')._rows[+b.dataset.i];
+  $('ed-doc').innerHTML = promptHtml(r.body, true);
+  if ($('pd-first') && r.first_message != null) { $('pd-first').value = r.first_message; growEd($('pd-first')); }
+  $('ed-hist').hidden = true; edChanged();
+  pdNote(r.cur ? 'נטענה הגרסה השמורה.' : 'נטענה הגרסה מ-' + fmtDate(r.saved_at) + '. כדי להחזיר אותה, לוחצים "שמירה".', 'ok');
+});
+$('ed-hist-x').addEventListener('click', () => { $('ed-hist').hidden = true; });
+
+// --- open / leave / save ---
 async function openPd(slug) {
-  pdEditing = false; pdNote('');
+  pdEditing = false; pdNote(''); toggleFocus(false); edLastHash = location.hash;
   $('pd-name').textContent = ''; $('pd-meta').textContent = ''; $('pd-body').innerHTML = '<p class="lib-empty">טוען…</p>';
+  $('ed-bar').hidden = true; $('ed-status').hidden = true; $('pd-cancel').hidden = true; $('pd-hist').hidden = true; $('v-pd').classList.remove('editing');
   try { await fetchPrompts(); } catch (e) { $('pd-body').innerHTML = '<p class="lib-empty">לא הצלחתי לטעון את הפרומפט.</p>'; return; }
   pdCur = promptsCache.find(p => p.slug === slug) || null;
   if (!pdCur) { location.hash = 'library'; return; }
   renderPd(); window.scrollTo(0, 0);
 }
-$('pd-back').addEventListener('click', () => { location.hash = 'library'; });
-$('pd-cancel').addEventListener('click', () => { pdEditing = false; pdNote(''); renderPd(); });
+let leaveTo = null;
+function askLeave(to) { leaveTo = to; $('ed-leave').hidden = false; $('ed-leave-stay').focus(); }
+function guardLeave() { // returns true when navigation may continue
+  if (!(pdEditing && edDirty)) return true;
+  const target = location.hash;
+  history.replaceState(null, '', edLastHash);
+  askLeave(target);
+  return false;
+}
+$('ed-leave-stay').addEventListener('click', () => { $('ed-leave').hidden = true; leaveTo = null; $('ed-doc') && $('ed-doc').focus(); });
+$('ed-leave-go').addEventListener('click', () => {
+  const to = leaveTo; edDirty = false; $('ed-leave').hidden = true; leaveTo = null;
+  if (to === 'cancel') { pdEditing = false; pdNote(''); toggleFocus(false); renderPd(); }
+  else location.hash = to.replace(/^#/, '');
+});
+window.addEventListener('beforeunload', e => { if (pdEditing && edDirty) { e.preventDefault(); e.returnValue = ''; } });
+$('pd-back').addEventListener('click', () => { if (pdEditing && edDirty) askLeave('#library'); else location.hash = 'library'; });
+$('pd-cancel').addEventListener('click', () => { if (edDirty) askLeave('cancel'); else { pdEditing = false; pdNote(''); toggleFocus(false); renderPd(); } });
 $('pd-edit').addEventListener('click', async () => {
   if (!pdEditing) { pdEditing = true; pdNote(''); renderPd(); return; }
-  const body = $('pd-ed').value.trim(), first = $('pd-first') ? $('pd-first').value.trim() : undefined;
-  if (!body) { pdNote('ההנחיות לא יכולות להיות ריקות.', 'warn'); return; }
+  const v = edValue();
+  if (!v.body) { pdNote('ההנחיות לא יכולות להיות ריקות.', 'warn'); return; }
   const btn = $('pd-edit'); btn.disabled = true; btn.textContent = 'שומר…';
   try {
-    const { data, error } = await sb.functions.invoke('prompt-save', { body: { slug: pdCur.slug, body, first_message: first } });
+    const { data, error } = await sb.functions.invoke('prompt-save', { body: { slug: pdCur.slug, body: v.body, first_message: v.first } });
     if (error) throw error;
-    pdCur.body = body; if (first !== undefined) pdCur.first_message = first; pdCur.updated_at = data.updated_at;
-    pdEditing = false; renderPd();
+    pdCur.body = v.body; if (v.first !== undefined) pdCur.first_message = v.first; pdCur.updated_at = data.updated_at;
+    edOrig = v; edDirty = false; edStatus(v);
+    $('pd-meta').textContent = (pdCur.agent_id ? 'סוכן קולי ב-ElevenLabs · ' : '') + 'עודכן ' + fmtDate(pdCur.updated_at);
     if (data.synced === true) pdNote('נשמר, והסוכן הקולי כבר עובד עם הגרסה החדשה.', 'ok');
     else if (data.synced === false && data.sync_error === 'missing_elevenlabs_key') pdNote('נשמר באתר. כדי שזה יעבור אוטומטית גם לסוכן הקולי, צריך להוסיף את ELEVENLABS_API_KEY ב-Supabase. בינתיים אפשר לבקש ממני לעדכן אותו.', 'warn');
     else if (data.synced === false) pdNote('נשמר באתר, אבל העדכון לסוכן הקולי לא הצליח. אפשר לנסות לשמור שוב.', 'warn');
     else pdNote('נשמר.', 'ok');
   } catch (e) { pdNote('השמירה לא הצליחה. כדאי לבדוק את החיבור ולנסות שוב.', 'warn'); }
-  btn.disabled = false; if (!pdEditing) btn.textContent = 'עריכה'; else btn.textContent = 'שמירה';
+  btn.textContent = 'שמירה'; btn.disabled = !edDirty;
 });
-$('home-logo').addEventListener('click', () => { location.hash = 'dashboard'; });
-$('home-logo').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = 'dashboard'; } });
+
 async function loadProfile() {
   try {
     const { data: { user: u } } = await sb.auth.getUser();
@@ -910,6 +1163,7 @@ $('p-reset').addEventListener('click', () => {
 $('logout').addEventListener('click', async () => { endCall(); try { await sb.auth.signOut(); } catch (e) {} chat = []; api = []; vars = null; ended = false; location.hash = ''; });
 
 async function route() {
+  if (pdEditing && edDirty && location.hash !== edLastHash && !guardLeave()) return;
   const h = location.hash;
   let session = null;
   try { if (sb) session = (await sb.auth.getSession()).data.session; } catch (e) {}
