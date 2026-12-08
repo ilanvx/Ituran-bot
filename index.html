@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מערכת AI</title>
+<meta name="claude:search" content="מסך התחברות למערכת AI אישית של מאמן בינה מלאכותית, עם לוגו איתוראן על רקע כחול גיאומטרי. המשתמש מזין שם משתמש וסיסמה ועובר לעמוד טעינה עם מפת נקודות מונפשת ופס התקדמות. נראה כמו דף כניסה של אפליקציה, בעברית ומימין לשמאל.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, private work tool. IDEA: a quiet control-room sign-in.
+   PICTURE: Ituran dot map, green dot pinging. COLOUR: sky-to-deep blue facets, navy ink, one green.
+   TYPE: Rubik. LAYOUT: form on the light right side, map on the deep left; loader centred. */
+:root{color-scheme:light;--navy:#00306B;--ink:#0C2347;--muted:#3E4F66;--field:rgba(255,255,255,.74);--err:#B42318;--green:#7AC92A}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:16px/1.55 'Rubik',system-ui,sans-serif;color:var(--ink);background:#8dbcf5;overflow-x:clip}
+.bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;transform:scaleX(-1)}
+.view{position:relative;z-index:1;min-height:100vh;min-height:100dvh}
+[hidden]{display:none!important}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<svg class="bg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+ <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#cfe5ff"/>
+  <stop offset="0.45" stop-color="#8dbcf5"/>
+  <stop offset="1" stop-color="#2f67c4"/>
+ </linearGradient>
+ <radialGradient id="glow" cx="0.22" cy="0.35" r="0.6">
+  <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+  <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+ </radialGradient>
+ <radialGradient id="vig" cx="0.5" cy="0.5" r="0.75">
+  <stop offset="0.6" stop-color="#0a2a66" stop-opacity="0"/>
+  <stop offset="1" stop-color="#0a2a66" stop-opacity="0.28"/>
+ </radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="1.2"/></filter>
+</defs>
+<rect width="1920" height="1080" fill="url(#base)"/>
+<g filter="url(#soft)"><polygon points="1720,198 1376,518 1222,13" fill="#ffffff" fill-opacity="0.1"/><polyline points="1720,198 1376,518" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2" fill="none"/><polygon points="1559,867 1764,207 2057,730" fill="#0b3d91" fill-opacity="0.1"/><polygon points="947,659 1490,494 1359,1033" fill="#ffffff" fill-opacity="0.08"/><polyline points="947,659 1490,494" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2" fill="none"/><polygon points="1494,22 1812,10 1788,347" fill="#5aa0ff" fill-opacity="0.14"/><polygon points="1124,701 854,573 1026,229 1392,455" fill="#0b3d91" fill-opacity="0.07"/><polyline points="1124,701 854,573" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2" fill="none"/><polygon points="1777,1178 1581,877 1821,687 2089,945" fill="#ffffff" fill-opacity="0.09"/><polygon points="1150,1010 685,1091 782,664" fill="#2f6fd6" fill-opacity="0.08"/><polygon points="1380,407 1608,563 1430,760 1205,530" fill="#ffffff" fill-opacity="0.12"/><polygon points="675,545 487,243 842,195" fill="#ffffff" fill-opacity="0.06"/><polyline points="675,545 487,243" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2" fill="none"/><polygon points="2129,492 1779,357 2005,155" fill="#0b3d91" fill-opacity="0.12"/><polygon points="1285,-7 1304,353 1080,59" fill="#9cc8ff" fill-opacity="0.12"/><polyline points="1285,-7 1304,353" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2" fill="none"/><polygon points="1330,857 1724,913 1524,1195" fill="#0b3d91" fill-opacity="0.08"/><polygon points="663,722 302,1021 94,653" fill="#ffffff" fill-opacity="0.05"/><polygon points="1034,876 1201,1031 1019,1191 848,1049" fill="#0b3d91" fill-opacity="0.06"/><polyline points="1034,876 1201,1031" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2" fill="none"/></g>
+<rect width="1920" height="1080" fill="url(#glow)"/>
+<rect width="1920" height="1080" fill="url(#vig)"/>
+</svg>
+
+<style>
+.login{display:grid;grid-template-rows:auto 1fr}
+.top{display:flex;align-items:flex-start;justify-content:space-between;padding:0 clamp(20px,5vw,72px)}
+.logo{width:150px;height:auto;margin-top:32px}
+.tab{display:flex;align-items:center;height:52px;padding:0 32px;background:#E6F0FB;border-radius:0 0 18px 18px;color:var(--navy);font-weight:700}
+.spacer{width:150px}
+.stage{display:flex;align-items:center;justify-content:space-between;gap:40px;padding:clamp(24px,5vw,40px) clamp(20px,9vw,140px) 64px}
+.card{width:min(440px,100%)}
+h1{margin:0;font-size:clamp(44px,6vw,64px);line-height:1.1;font-weight:800;color:var(--navy)}
+.rule{width:300px;max-width:100%;height:4px;background:var(--navy);margin:12px 0 32px}
+form{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--field);border-radius:12px;box-shadow:0 2px 8px rgba(12,35,71,.08);transition:background .15s}
+.field:focus-within{background:rgba(255,255,255,.92)}
+.field span{flex:1;display:flex;flex-direction:column;gap:2px}
+.field small{font-size:13px;color:var(--muted)}
+.field input{border:0;background:transparent;font:700 16px 'Rubik',sans-serif;color:var(--ink);padding:4px 0;outline:none;width:100%}
+.field input[type=email],.field input[name=user]{direction:ltr;text-align:right}
+.field svg{flex:none;color:var(--muted)}
+.eye{flex:none;width:44px;height:44px;margin:-6px -10px -6px -6px;border:0;background:none;border-radius:10px;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.eye:focus-visible,.btn:focus-visible,.link:focus-visible,.check input:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px}
+.check{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--navy);margin:0}
+.link{color:var(--navy);font-weight:700;background:none;border:0;font:inherit;font-weight:700;cursor:pointer;padding:10px 0;text-decoration:underline;text-underline-offset:3px}
+.btn{align-self:flex-start;margin-top:8px;min-height:50px;padding:0 48px;border:0;border-radius:10px;background:var(--navy);color:#fff;font:700 17px 'Rubik',sans-serif;cursor:pointer;transition:background .15s}
+.btn:hover{background:#00254F}
+.map{flex:none;width:min(380px,30vw);height:auto;margin-left:clamp(0px,4vw,80px)}
+@media(max-width:900px){.map{display:none}.stage{justify-content:center}}
+@media(max-width:600px){.tab{padding:0 20px;height:46px}.logo{width:110px;margin-top:22px}.spacer{width:0}.btn{align-self:stretch}}
+</style>
+<main id="login" class="view login">
+<header class="top">
+<img draggable="false" class="logo" alt="איתוראן" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 504 231'%3E%3Ccircle cx='91.65' cy='7.15' r='5.26' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.59' cy='7.67' r='5.25' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.72' cy='7.94' r='5.20' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.69' cy='30.17' r='9.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.62' cy='30.19' r='9.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.76' cy='30.46' r='9.71' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.30' cy='30.31' r='5.23' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.92' cy='30.32' r='5.24' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.89' cy='54.80' r='10.72' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.28' cy='54.86' r='10.12' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.91' cy='54.88' r='10.12' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.76' cy='55.07' r='10.17' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.82' cy='54.89' r='10.11' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='10.71' cy='54.87' r='5.24' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='172.76' cy='54.91' r='5.26' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.31' cy='78.24' r='10.15' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.64' cy='78.30' r='10.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.56' cy='78.24' r='10.18' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.93' cy='78.27' r='10.15' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.76' cy='78.55' r='10.20' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='10.82' cy='78.28' r='5.22' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='172.54' cy='78.33' r='5.23' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.66' cy='102.16' r='10.71' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.58' cy='102.22' r='10.19' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.88' cy='102.22' r='10.13' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.82' cy='102.46' r='10.16' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.33' cy='102.24' r='9.74' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='10.80' cy='102.12' r='5.17' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='172.54' cy='102.17' r='5.30' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.63' cy='126.42' r='10.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.29' cy='126.42' r='10.09' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.78' cy='126.35' r='10.14' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.60' cy='126.40' r='10.15' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='10.80' cy='125.78' r='5.22' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.66' cy='150.48' r='10.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.77' cy='150.34' r='10.19' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.57' cy='150.44' r='10.15' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.34' cy='149.86' r='5.26' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.62' cy='174.48' r='10.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.83' cy='174.27' r='9.76' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.59' cy='174.45' r='9.71' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.34' cy='174.36' r='5.29' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.59' cy='197.93' r='9.78' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.58' cy='197.96' r='5.22' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.76' cy='198.24' r='5.18' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.86' cy='221.61' r='5.29' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.98' cy='128.28' r='9.08' fill='%237ac92a'%3E%3C/circle%3E%3Cpath fill='%2300306b' fill-rule='evenodd' d='M363.67,148.33 363.33,148.83 363.33,164.67 363.67,165.17 396.00,165.33 397.17,166.50 398.50,166.67 399.50,167.33 400.00,169.17 401.17,170.83 401.17,177.67 399.00,179.50 398.17,179.50 397.17,178.83 389.83,178.67 387.33,178.00 379.67,178.17 377.83,178.67 372.50,178.83 370.33,179.83 367.67,180.17 366.00,181.17 364.17,181.50 362.67,182.67 361.17,183.17 359.83,184.17 355.33,188.67 355.00,190.17 353.83,191.67 353.67,193.17 352.33,194.67 352.33,197.83 351.83,199.67 352.00,204.17 351.50,205.50 352.33,207.17 352.33,209.83 353.50,211.17 353.67,212.33 354.83,213.67 355.17,215.33 356.50,217.00 360.83,221.00 362.33,221.50 363.67,222.50 364.83,222.67 366.50,223.83 368.17,224.00 369.83,225.33 373.83,225.50 375.83,226.67 397.00,226.67 399.33,225.50 405.50,225.17 407.67,223.83 410.33,223.83 412.50,222.67 416.00,222.33 418.50,219.67 418.50,166.50 417.17,164.50 417.00,161.67 416.00,160.33 415.50,159.00 414.50,158.00 414.33,156.83 409.83,152.33 408.33,151.83 407.33,150.83 405.83,150.67 404.17,149.33 401.50,149.17 400.50,148.33 399.50,148.00 364.50,148.00Z M369.67,197.50 370.67,196.17 373.17,194.50 374.17,193.33 376.83,193.00 378.83,191.67 392.67,191.67 396.00,193.17 398.83,193.17 401.17,195.67 401.17,208.67 400.33,210.00 399.00,211.00 397.00,211.00 394.83,211.67 393.50,211.67 392.33,212.17 381.50,212.17 379.33,211.17 376.00,210.67 374.83,209.67 373.67,209.17 371.83,207.50 370.83,205.50 369.50,204.33Z M346.33,148.00 326.33,148.00 324.17,149.33 321.67,149.33 320.50,150.50 319.67,150.50 317.83,152.00 316.83,152.33 314.83,154.67 313.83,155.17 312.00,157.50 311.33,159.67 310.33,160.67 310.17,161.83 309.00,163.67 309.00,166.83 308.67,167.67 308.50,223.33 309.33,224.17 325.50,224.17 326.17,223.50 326.17,171.33 327.17,170.17 327.67,168.67 329.67,166.67 332.50,165.33 346.83,165.17 347.17,164.50 347.17,148.67Z M227.83,148.33 227.67,200.17 227.83,201.00 229.17,203.17 229.17,205.33 230.17,206.50 230.50,208.17 231.67,209.50 232.17,211.33 234.33,214.00 234.67,215.17 240.67,221.17 241.83,221.67 242.50,222.33 243.67,222.67 244.83,223.83 246.33,224.00 247.67,225.33 249.00,225.33 250.50,226.67 254.33,226.67 256.33,227.83 265.33,227.83 267.50,226.67 271.17,226.67 272.17,225.67 274.00,225.33 275.17,224.17 276.33,224.00 277.83,222.83 279.67,222.33 284.33,218.17 288.17,213.50 288.50,212.33 291.00,209.17 291.33,207.17 292.50,205.67 292.67,203.50 293.83,201.83 293.67,148.33 293.17,148.00 277.50,148.00 276.67,148.67 276.67,197.33 275.50,198.83 275.33,200.17 274.17,201.83 273.83,203.33 268.83,208.00 267.50,208.17 265.83,209.50 264.17,209.50 262.67,210.33 258.83,210.33 257.50,209.50 255.67,209.50 254.17,208.33 252.67,207.83 247.83,203.17 247.33,201.67 246.33,200.33 246.33,198.50 245.00,196.50 244.67,148.33 241.00,148.00 228.50,148.00Z M141.50,148.00 141.00,148.33 141.00,223.50 141.50,224.17 157.50,224.17 158.33,223.33 158.17,148.67 157.33,148.00Z M446.67,152.00 444.00,154.67 441.67,156.33 440.67,157.33 440.33,158.33 437.67,161.00 437.33,162.00 436.33,163.17 436.17,164.83 435.00,166.33 434.83,167.17 433.67,169.17 433.33,171.67 432.17,173.83 432.33,224.00 432.83,224.33 449.17,224.00 449.50,177.67 450.50,176.17 450.67,174.17 452.33,171.33 453.50,170.33 453.67,169.50 454.50,168.33 456.33,167.67 458.50,165.50 459.33,165.17 461.17,165.00 463.17,164.17 467.67,164.17 468.67,164.83 470.67,165.17 472.17,166.33 473.33,166.67 476.67,169.67 479.50,173.33 481.17,178.33 481.17,223.67 481.67,224.17 497.83,224.17 498.50,223.33 498.33,175.00 497.83,172.67 496.83,170.67 496.83,169.00 495.67,167.17 495.33,165.83 494.50,165.00 494.17,163.67 492.50,160.50 484.33,152.33 482.33,151.67 481.17,150.67 479.67,150.50 478.67,149.33 477.83,149.17 476.17,148.17 474.00,148.00 473.00,147.50 471.17,147.50 470.33,146.83 469.17,146.50 460.83,146.67 459.50,147.50 456.83,148.00 454.83,148.00 453.17,149.17 450.83,149.33 447.67,151.83Z M174.67,119.33 173.67,120.17 173.50,120.67 173.83,125.17 173.50,135.00 173.50,205.67 174.50,207.83 174.50,210.00 176.83,213.67 177.33,215.33 181.00,219.33 183.17,221.00 184.50,221.17 185.83,222.50 187.33,222.67 188.83,223.83 191.67,223.83 192.50,224.17 215.00,224.33 215.67,223.33 215.67,207.50 215.17,206.67 195.83,206.83 194.67,206.50 192.00,204.17 191.50,202.83 191.50,200.33 191.17,198.83 191.33,195.33 191.00,183.50 191.33,182.33 191.17,179.50 191.67,170.33 195.17,166.67 198.33,166.00 203.17,166.17 204.00,165.83 205.00,166.17 213.50,166.33 214.83,165.83 215.50,165.17 215.50,148.33 215.17,148.00 196.17,148.00 194.33,148.17 193.50,148.67 192.33,148.50 191.83,148.00 191.33,146.50 191.17,139.50 191.50,138.00 191.17,136.83 191.33,134.83 191.00,127.00 191.33,120.67 191.00,120.00 190.17,119.33Z'/%3E%3C/svg%3E">
+<div class="tab" aria-current="page">התחברות</div>
+<div class="spacer"></div>
+</header>
+<div class="stage">
+<section class="card" aria-labelledby="title">
+<h1 id="title">מערכת <span dir="ltr">AI</span></h1>
+<div class="rule"></div>
+<form id="form" novalidate>
+<label class="field" id="f-user">
+<span><small>מייל</small><input id="user" name="user" autocomplete="username" placeholder="name@ituran.com"></span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+</label>
+<label class="field" id="f-pass">
+<span><small>סיסמה</small><input id="pass" name="pass" type="password" autocomplete="current-password"></span>
+<button type="button" class="eye" id="eye" aria-label="הצגת הסיסמה" aria-pressed="false">
+<svg id="eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20L20 4"/></svg>
+<svg id="eye-on" hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+</button>
+</label>
+<div class="row">
+<label class="check"><input type="checkbox" id="remember">לזכור אותי</label>
+</div>
+<button class="btn" type="submit">התחברות</button>
+</form>
+</section>
+<svg class="map" viewBox="-4 -4 192 234" aria-hidden="true"><g fill="#FFFFFF" fill-opacity="0.85"><circle cx="91.65" cy="7.15" r="5.26"/><circle cx="121.59" cy="7.67" r="5.25"/><circle cx="62.72" cy="7.94" r="5.20"/><circle cx="91.69" cy="30.17" r="9.75"/><circle cx="121.62" cy="30.19" r="9.75"/><circle cx="62.76" cy="30.46" r="9.71"/><circle cx="35.30" cy="30.31" r="5.23"/><circle cx="148.92" cy="30.32" r="5.24"/><circle cx="91.89" cy="54.80" r="10.72"/><circle cx="35.28" cy="54.86" r="10.12"/><circle cx="148.91" cy="54.88" r="10.12"/><circle cx="62.76" cy="55.07" r="10.17"/><circle cx="121.82" cy="54.89" r="10.11"/><circle cx="10.71" cy="54.87" r="5.24"/><circle cx="172.76" cy="54.91" r="5.26"/><circle cx="35.31" cy="78.24" r="10.15"/><circle cx="91.64" cy="78.30" r="10.75"/><circle cx="121.56" cy="78.24" r="10.18"/><circle cx="148.93" cy="78.27" r="10.15"/><circle cx="62.76" cy="78.55" r="10.20"/><circle cx="10.82" cy="78.28" r="5.22"/><circle cx="172.54" cy="78.33" r="5.23"/><circle cx="91.66" cy="102.16" r="10.71"/><circle cx="121.58" cy="102.22" r="10.19"/><circle cx="148.88" cy="102.22" r="10.13"/><circle cx="62.82" cy="102.46" r="10.16"/><circle cx="35.33" cy="102.24" r="9.74"/><circle cx="10.80" cy="102.12" r="5.17"/><circle cx="172.54" cy="102.17" r="5.30"/><circle cx="91.63" cy="126.42" r="10.75"/><circle cx="35.29" cy="126.42" r="10.09"/><circle cx="62.78" cy="126.35" r="10.14"/><circle cx="121.60" cy="126.40" r="10.15"/><circle cx="10.80" cy="125.78" r="5.22"/><circle cx="91.66" cy="150.48" r="10.75"/><circle cx="62.77" cy="150.34" r="10.19"/><circle cx="121.57" cy="150.44" r="10.15"/><circle cx="35.34" cy="149.86" r="5.26"/><circle cx="91.62" cy="174.48" r="10.75"/><circle cx="62.83" cy="174.27" r="9.76"/><circle cx="121.59" cy="174.45" r="9.71"/><circle cx="35.34" cy="174.36" r="5.29"/><circle cx="91.59" cy="197.93" r="9.78"/><circle cx="121.58" cy="197.96" r="5.22"/><circle cx="62.76" cy="198.24" r="5.18"/><circle cx="91.86" cy="221.61" r="5.29"/></g><circle cx="148.98" cy="128.28" r="20" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.2"/><circle cx="148.98" cy="128.28" r="34" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.2"/><circle cx="148.98" cy="128.28" r="50" fill="none" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.2"/><circle cx="148.98" cy="128.28" r="9.08" fill="#7AC92A"/></svg>
+</div>
+</main>
+
+<style>
+.pop{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:rgba(12,35,71,.42);opacity:0;transition:opacity .25s ease}
+.pop.open{opacity:1}
+.pop.closing{opacity:0}
+.box{width:min(400px,100%);padding:32px 28px 26px;border-radius:22px;background:#fff;box-shadow:0 24px 60px rgba(12,35,71,.35);text-align:center;transform:scale(.4);opacity:0}
+.pop.open .box{animation:inflate .45s cubic-bezier(.2,1.4,.4,1) forwards}
+.pop.closing .box{animation:deflate .28s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes inflate{0%{transform:scale(.4);opacity:0}60%{opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes deflate{from{transform:scale(1);opacity:1}to{transform:scale(.4);opacity:0}}
+.box h2{margin:0 0 8px;font-size:24px;line-height:1.2;font-weight:800;color:var(--navy)}
+.box p{margin:0 0 22px;font-size:16px;color:var(--muted)}
+.box .btn{align-self:auto;width:100%;margin:0}
+@media (prefers-reduced-motion:reduce){.box{transform:none;opacity:1}}
+</style>
+<div class="pop" id="pop" hidden>
+<div class="box" role="alertdialog" aria-modal="true" aria-labelledby="pop-title" aria-describedby="pop-text">
+<h2 id="pop-title"></h2>
+<p id="pop-text"></p>
+<button type="button" class="btn" id="pop-ok">הבנתי</button>
+</div>
+</div>
+
+<style>
+.loading{background:rgba(8,26,56,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:40px 20px 72px;text-align:center;color:#fff}
+.loading .logo{position:absolute;top:0;right:clamp(20px,5vw,72px)}
+.pin{width:min(220px,46vw);height:auto;overflow:visible}
+.pin .d{transform-box:fill-box;transform-origin:center;opacity:0;animation:gather 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes gather{from{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}to{opacity:.92;transform:none}}
+.pin .g{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:land .5s cubic-bezier(.3,1.6,.5,1) 1.7s forwards}
+@keyframes land{to{transform:scale(1)}}
+.pin .pin .pin @keyframes ping{0%{opacity:.8;transform:scale(.6)}100%{opacity:0;transform:scale(3.4)}}
+.loading h2{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.1;font-weight:800;opacity:0;animation:rise .6s ease-out .9s forwards}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;text-align:right;min-width:min(300px,86vw)}
+.steps li{display:flex;align-items:center;gap:12px;font-size:17px;color:rgba(255,255,255,.5);transition:color .3s}
+.steps li svg{flex:none;width:20px;height:20px}
+.steps li path{stroke:#7AC92A;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s ease}
+.steps li .dot{width:20px;height:20px;display:grid;place-items:center;flex:none}
+.steps li .dot i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.45)}
+.steps li.now{color:#fff}.steps li.now .dot i{background:#fff;animation:blink .8s ease-in-out infinite alternate}
+@keyframes blink{to{opacity:.3}}
+.steps li.ok{color:#fff}.steps li.ok path{stroke-dashoffset:0}.steps li.ok .dot{display:none}.steps li:not(.ok) svg{display:none}
+.track{position:fixed;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.18)}
+.track i{position:absolute;inset:0 0 0 auto;width:0;background:#fff;transition:width .3s ease}
+.pct{position:fixed;bottom:16px;left:clamp(20px,5vw,72px);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.done{display:flex;flex-direction:column;align-items:center;gap:14px;animation:rise .5s ease-out forwards}
+.done p{margin:0;font-size:20px;font-weight:700}
+.ghost{min-height:46px;padding:0 24px;border:2px solid #fff;border-radius:10px;background:transparent;color:#fff;font:700 16px 'Rubik',sans-serif;cursor:pointer}
+.ghost:hover{background:rgba(255,255,255,.12)}
+.ghost:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.pin .d,.loading h2{opacity:.92}.pin .g{transform:none}}
+</style>
+<main id="loading" class="view loading" hidden>
+<img draggable="false" class="logo" alt="איתוראן" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 504 231'%3E%3Ccircle cx='91.65' cy='7.15' r='5.26' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.59' cy='7.67' r='5.25' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.72' cy='7.94' r='5.20' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.69' cy='30.17' r='9.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.62' cy='30.19' r='9.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.76' cy='30.46' r='9.71' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.30' cy='30.31' r='5.23' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.92' cy='30.32' r='5.24' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.89' cy='54.80' r='10.72' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.28' cy='54.86' r='10.12' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.91' cy='54.88' r='10.12' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.76' cy='55.07' r='10.17' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.82' cy='54.89' r='10.11' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='10.71' cy='54.87' r='5.24' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='172.76' cy='54.91' r='5.26' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.31' cy='78.24' r='10.15' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.64' cy='78.30' r='10.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.56' cy='78.24' r='10.18' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.93' cy='78.27' r='10.15' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.76' cy='78.55' r='10.20' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='10.82' cy='78.28' r='5.22' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='172.54' cy='78.33' r='5.23' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.66' cy='102.16' r='10.71' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.58' cy='102.22' r='10.19' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.88' cy='102.22' r='10.13' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.82' cy='102.46' r='10.16' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.33' cy='102.24' r='9.74' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='10.80' cy='102.12' r='5.17' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='172.54' cy='102.17' r='5.30' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.63' cy='126.42' r='10.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.29' cy='126.42' r='10.09' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.78' cy='126.35' r='10.14' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.60' cy='126.40' r='10.15' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='10.80' cy='125.78' r='5.22' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.66' cy='150.48' r='10.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.77' cy='150.34' r='10.19' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.57' cy='150.44' r='10.15' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.34' cy='149.86' r='5.26' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.62' cy='174.48' r='10.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.83' cy='174.27' r='9.76' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.59' cy='174.45' r='9.71' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.34' cy='174.36' r='5.29' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.59' cy='197.93' r='9.78' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.58' cy='197.96' r='5.22' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.76' cy='198.24' r='5.18' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.86' cy='221.61' r='5.29' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.98' cy='128.28' r='9.08' fill='%237ac92a'%3E%3C/circle%3E%3Cpath fill='%23ffffff' fill-rule='evenodd' d='M363.67,148.33 363.33,148.83 363.33,164.67 363.67,165.17 396.00,165.33 397.17,166.50 398.50,166.67 399.50,167.33 400.00,169.17 401.17,170.83 401.17,177.67 399.00,179.50 398.17,179.50 397.17,178.83 389.83,178.67 387.33,178.00 379.67,178.17 377.83,178.67 372.50,178.83 370.33,179.83 367.67,180.17 366.00,181.17 364.17,181.50 362.67,182.67 361.17,183.17 359.83,184.17 355.33,188.67 355.00,190.17 353.83,191.67 353.67,193.17 352.33,194.67 352.33,197.83 351.83,199.67 352.00,204.17 351.50,205.50 352.33,207.17 352.33,209.83 353.50,211.17 353.67,212.33 354.83,213.67 355.17,215.33 356.50,217.00 360.83,221.00 362.33,221.50 363.67,222.50 364.83,222.67 366.50,223.83 368.17,224.00 369.83,225.33 373.83,225.50 375.83,226.67 397.00,226.67 399.33,225.50 405.50,225.17 407.67,223.83 410.33,223.83 412.50,222.67 416.00,222.33 418.50,219.67 418.50,166.50 417.17,164.50 417.00,161.67 416.00,160.33 415.50,159.00 414.50,158.00 414.33,156.83 409.83,152.33 408.33,151.83 407.33,150.83 405.83,150.67 404.17,149.33 401.50,149.17 400.50,148.33 399.50,148.00 364.50,148.00Z M369.67,197.50 370.67,196.17 373.17,194.50 374.17,193.33 376.83,193.00 378.83,191.67 392.67,191.67 396.00,193.17 398.83,193.17 401.17,195.67 401.17,208.67 400.33,210.00 399.00,211.00 397.00,211.00 394.83,211.67 393.50,211.67 392.33,212.17 381.50,212.17 379.33,211.17 376.00,210.67 374.83,209.67 373.67,209.17 371.83,207.50 370.83,205.50 369.50,204.33Z M346.33,148.00 326.33,148.00 324.17,149.33 321.67,149.33 320.50,150.50 319.67,150.50 317.83,152.00 316.83,152.33 314.83,154.67 313.83,155.17 312.00,157.50 311.33,159.67 310.33,160.67 310.17,161.83 309.00,163.67 309.00,166.83 308.67,167.67 308.50,223.33 309.33,224.17 325.50,224.17 326.17,223.50 326.17,171.33 327.17,170.17 327.67,168.67 329.67,166.67 332.50,165.33 346.83,165.17 347.17,164.50 347.17,148.67Z M227.83,148.33 227.67,200.17 227.83,201.00 229.17,203.17 229.17,205.33 230.17,206.50 230.50,208.17 231.67,209.50 232.17,211.33 234.33,214.00 234.67,215.17 240.67,221.17 241.83,221.67 242.50,222.33 243.67,222.67 244.83,223.83 246.33,224.00 247.67,225.33 249.00,225.33 250.50,226.67 254.33,226.67 256.33,227.83 265.33,227.83 267.50,226.67 271.17,226.67 272.17,225.67 274.00,225.33 275.17,224.17 276.33,224.00 277.83,222.83 279.67,222.33 284.33,218.17 288.17,213.50 288.50,212.33 291.00,209.17 291.33,207.17 292.50,205.67 292.67,203.50 293.83,201.83 293.67,148.33 293.17,148.00 277.50,148.00 276.67,148.67 276.67,197.33 275.50,198.83 275.33,200.17 274.17,201.83 273.83,203.33 268.83,208.00 267.50,208.17 265.83,209.50 264.17,209.50 262.67,210.33 258.83,210.33 257.50,209.50 255.67,209.50 254.17,208.33 252.67,207.83 247.83,203.17 247.33,201.67 246.33,200.33 246.33,198.50 245.00,196.50 244.67,148.33 241.00,148.00 228.50,148.00Z M141.50,148.00 141.00,148.33 141.00,223.50 141.50,224.17 157.50,224.17 158.33,223.33 158.17,148.67 157.33,148.00Z M446.67,152.00 444.00,154.67 441.67,156.33 440.67,157.33 440.33,158.33 437.67,161.00 437.33,162.00 436.33,163.17 436.17,164.83 435.00,166.33 434.83,167.17 433.67,169.17 433.33,171.67 432.17,173.83 432.33,224.00 432.83,224.33 449.17,224.00 449.50,177.67 450.50,176.17 450.67,174.17 452.33,171.33 453.50,170.33 453.67,169.50 454.50,168.33 456.33,167.67 458.50,165.50 459.33,165.17 461.17,165.00 463.17,164.17 467.67,164.17 468.67,164.83 470.67,165.17 472.17,166.33 473.33,166.67 476.67,169.67 479.50,173.33 481.17,178.33 481.17,223.67 481.67,224.17 497.83,224.17 498.50,223.33 498.33,175.00 497.83,172.67 496.83,170.67 496.83,169.00 495.67,167.17 495.33,165.83 494.50,165.00 494.17,163.67 492.50,160.50 484.33,152.33 482.33,151.67 481.17,150.67 479.67,150.50 478.67,149.33 477.83,149.17 476.17,148.17 474.00,148.00 473.00,147.50 471.17,147.50 470.33,146.83 469.17,146.50 460.83,146.67 459.50,147.50 456.83,148.00 454.83,148.00 453.17,149.17 450.83,149.33 447.67,151.83Z M174.67,119.33 173.67,120.17 173.50,120.67 173.83,125.17 173.50,135.00 173.50,205.67 174.50,207.83 174.50,210.00 176.83,213.67 177.33,215.33 181.00,219.33 183.17,221.00 184.50,221.17 185.83,222.50 187.33,222.67 188.83,223.83 191.67,223.83 192.50,224.17 215.00,224.33 215.67,223.33 215.67,207.50 215.17,206.67 195.83,206.83 194.67,206.50 192.00,204.17 191.50,202.83 191.50,200.33 191.17,198.83 191.33,195.33 191.00,183.50 191.33,182.33 191.17,179.50 191.67,170.33 195.17,166.67 198.33,166.00 203.17,166.17 204.00,165.83 205.00,166.17 213.50,166.33 214.83,165.83 215.50,165.17 215.50,148.33 215.17,148.00 196.17,148.00 194.33,148.17 193.50,148.67 192.33,148.50 191.83,148.00 191.33,146.50 191.17,139.50 191.50,138.00 191.17,136.83 191.33,134.83 191.00,127.00 191.33,120.67 191.00,120.00 190.17,119.33Z'/%3E%3C/svg%3E">
+<svg class="pin" id="pin" viewBox="-4 -4 192 234" aria-hidden="true"><circle class="d" cx="91.65" cy="7.15" r="5.26" fill="#FFFFFF" style="--dx:16px;--dy:205px;animation-delay:0.22s"/><circle class="d" cx="121.59" cy="7.67" r="5.25" fill="#FFFFFF" style="--dx:-171px;--dy:-131px;animation-delay:0.04s"/><circle class="d" cx="62.72" cy="7.94" r="5.20" fill="#FFFFFF" style="--dx:240px;--dy:20px;animation-delay:0.16s"/><circle class="d" cx="91.69" cy="30.17" r="9.75" fill="#FFFFFF" style="--dx:26px;--dy:258px;animation-delay:0.28s"/><circle class="d" cx="121.62" cy="30.19" r="9.75" fill="#FFFFFF" style="--dx:102px;--dy:-169px;animation-delay:0.38s"/><circle class="d" cx="35.30" cy="30.31" r="5.23" fill="#FFFFFF" style="--dx:126px;--dy:175px;animation-delay:0.52s"/><circle class="d" cx="148.92" cy="30.32" r="5.24" fill="#FFFFFF" style="--dx:-227px;--dy:-33px;animation-delay:0.40s"/><circle class="d" cx="62.76" cy="30.46" r="9.71" fill="#FFFFFF" style="--dx:213px;--dy:90px;animation-delay:0.35s"/><circle class="d" cx="91.89" cy="54.80" r="10.72" fill="#FFFFFF" style="--dx:-45px;--dy:136px;animation-delay:0.52s"/><circle class="d" cx="35.28" cy="54.86" r="10.12" fill="#FFFFFF" style="--dx:-223px;--dy:39px;animation-delay:0.53s"/><circle class="d" cx="10.71" cy="54.87" r="5.24" fill="#FFFFFF" style="--dx:-56px;--dy:-244px;animation-delay:0.24s"/><circle class="d" cx="148.91" cy="54.88" r="10.12" fill="#FFFFFF" style="--dx:61px;--dy:-184px;animation-delay:0.56s"/><circle class="d" cx="121.82" cy="54.89" r="10.11" fill="#FFFFFF" style="--dx:110px;--dy:-105px;animation-delay:0.08s"/><circle class="d" cx="172.76" cy="54.91" r="5.26" fill="#FFFFFF" style="--dx:53px;--dy:250px;animation-delay:0.26s"/><circle class="d" cx="62.76" cy="55.07" r="10.17" fill="#FFFFFF" style="--dx:-123px;--dy:-126px;animation-delay:0.30s"/><circle class="d" cx="35.31" cy="78.24" r="10.15" fill="#FFFFFF" style="--dx:-137px;--dy:120px;animation-delay:0.35s"/><circle class="d" cx="121.56" cy="78.24" r="10.18" fill="#FFFFFF" style="--dx:-214px;--dy:-125px;animation-delay:0.41s"/><circle class="d" cx="148.93" cy="78.27" r="10.15" fill="#FFFFFF" style="--dx:219px;--dy:-105px;animation-delay:0.59s"/><circle class="d" cx="10.82" cy="78.28" r="5.22" fill="#FFFFFF" style="--dx:-76px;--dy:-140px;animation-delay:0.52s"/><circle class="d" cx="91.64" cy="78.30" r="10.75" fill="#FFFFFF" style="--dx:242px;--dy:-55px;animation-delay:0.34s"/><circle class="d" cx="172.54" cy="78.33" r="5.23" fill="#FFFFFF" style="--dx:-37px;--dy:-161px;animation-delay:0.50s"/><circle class="d" cx="62.76" cy="78.55" r="10.20" fill="#FFFFFF" style="--dx:-156px;--dy:-78px;animation-delay:0.04s"/><circle class="d" cx="10.80" cy="102.12" r="5.17" fill="#FFFFFF" style="--dx:157px;--dy:-206px;animation-delay:0.05s"/><circle class="d" cx="91.66" cy="102.16" r="10.71" fill="#FFFFFF" style="--dx:59px;--dy:-180px;animation-delay:0.09s"/><circle class="d" cx="172.54" cy="102.17" r="5.30" fill="#FFFFFF" style="--dx:-63px;--dy:223px;animation-delay:0.52s"/><circle class="d" cx="121.58" cy="102.22" r="10.19" fill="#FFFFFF" style="--dx:206px;--dy:59px;animation-delay:0.03s"/><circle class="d" cx="148.88" cy="102.22" r="10.13" fill="#FFFFFF" style="--dx:-35px;--dy:-176px;animation-delay:0.53s"/><circle class="d" cx="35.33" cy="102.24" r="9.74" fill="#FFFFFF" style="--dx:199px;--dy:-24px;animation-delay:0.60s"/><circle class="d" cx="62.82" cy="102.46" r="10.16" fill="#FFFFFF" style="--dx:-55px;--dy:139px;animation-delay:0.36s"/><circle class="d" cx="10.80" cy="125.78" r="5.22" fill="#FFFFFF" style="--dx:161px;--dy:32px;animation-delay:0.24s"/><circle class="d" cx="62.78" cy="126.35" r="10.14" fill="#FFFFFF" style="--dx:-122px;--dy:-102px;animation-delay:0.03s"/><circle class="d" cx="121.60" cy="126.40" r="10.15" fill="#FFFFFF" style="--dx:120px;--dy:-131px;animation-delay:0.58s"/><circle class="d" cx="91.63" cy="126.42" r="10.75" fill="#FFFFFF" style="--dx:148px;--dy:-112px;animation-delay:0.28s"/><circle class="d" cx="35.29" cy="126.42" r="10.09" fill="#FFFFFF" style="--dx:-216px;--dy:-27px;animation-delay:0.36s"/><circle class="d" cx="35.34" cy="149.86" r="5.26" fill="#FFFFFF" style="--dx:-200px;--dy:-78px;animation-delay:0.56s"/><circle class="d" cx="62.77" cy="150.34" r="10.19" fill="#FFFFFF" style="--dx:-192px;--dy:-8px;animation-delay:0.43s"/><circle class="d" cx="121.57" cy="150.44" r="10.15" fill="#FFFFFF" style="--dx:14px;--dy:176px;animation-delay:0.59s"/><circle class="d" cx="91.66" cy="150.48" r="10.75" fill="#FFFFFF" style="--dx:-204px;--dy:-27px;animation-delay:0.01s"/><circle class="d" cx="62.83" cy="174.27" r="9.76" fill="#FFFFFF" style="--dx:-181px;--dy:106px;animation-delay:0.01s"/><circle class="d" cx="35.34" cy="174.36" r="5.29" fill="#FFFFFF" style="--dx:-161px;--dy:-144px;animation-delay:0.04s"/><circle class="d" cx="121.59" cy="174.45" r="9.71" fill="#FFFFFF" style="--dx:-137px;--dy:-141px;animation-delay:0.41s"/><circle class="d" cx="91.62" cy="174.48" r="10.75" fill="#FFFFFF" style="--dx:-135px;--dy:180px;animation-delay:0.44s"/><circle class="d" cx="91.59" cy="197.93" r="9.78" fill="#FFFFFF" style="--dx:146px;--dy:20px;animation-delay:0.41s"/><circle class="d" cx="121.58" cy="197.96" r="5.22" fill="#FFFFFF" style="--dx:166px;--dy:-39px;animation-delay:0.27s"/><circle class="d" cx="62.76" cy="198.24" r="5.18" fill="#FFFFFF" style="--dx:-149px;--dy:-98px;animation-delay:0.22s"/><circle class="d" cx="91.86" cy="221.61" r="5.29" fill="#FFFFFF" style="--dx:-71px;--dy:170px;animation-delay:0.36s"/><circle class="ring r1" cx="148.98" cy="128.28" r="9.08" fill="none" stroke="#FFFFFF" stroke-width="1.5"/><circle class="ring r2" cx="148.98" cy="128.28" r="9.08" fill="none" stroke="#FFFFFF" stroke-width="1.5"/><circle class="ring r3" cx="148.98" cy="128.28" r="9.08" fill="none" stroke="#FFFFFF" stroke-width="1.5"/><circle class="g" cx="148.98" cy="128.28" r="9.08" fill="#7AC92A"/></svg>
+<h2 id="hello">ברוכים הבאים</h2>
+<ul class="steps" id="steps" aria-live="polite"></ul>
+<div class="done" id="done" hidden>
+<p>המערכת מוכנה</p>
+</div>
+<div class="track" role="progressbar" aria-label="התקדמות הטעינה" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="fill"></i></div>
+<div class="pct" id="pct" dir="ltr">0%</div>
+</main>
+
+<style>
+/* Training center: greeting set straight on the blue field, then one large glass workspace for the bot (chat + editable instructions). */
+.dash{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px;padding:0 clamp(16px,3vw,32px);background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:inset 0 -1px 0 rgba(255,255,255,.7),0 6px 24px rgba(8,26,56,.08)}
+.topbar .logo{width:112px;margin:0;cursor:pointer}
+.shell{flex:1;display:flex;gap:clamp(16px,2.5vw,28px);padding:clamp(16px,2.5vw,28px)}
+.side{flex:none;width:240px;align-self:flex-start;position:sticky;top:100px;padding:14px;border-radius:24px}
+.side nav{display:flex;flex-direction:column;gap:4px}
+.side .cap{margin:4px 10px 10px;font-size:13px;font-weight:700;color:var(--muted)}
+.nav-i{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border:0;border-radius:14px;background:transparent;color:var(--ink);font:500 16px 'Rubik',sans-serif;text-align:right;cursor:pointer;transition:background .2s,color .2s}
+.nav-i:hover{background:rgba(255,255,255,.65)}
+.nav-i svg{flex:none}
+.nav-i.on{background:var(--navy);color:#fff}
+.nav-i:focus-visible,.topbar .logo:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.home{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(20px,5vw,72px) clamp(8px,3vw,48px);min-height:420px;animation:rise .6s ease-out both}
+.home h1{font-size:clamp(44px,7vw,84px);line-height:1.02;letter-spacing:-1px}
+.clock{margin:22px 0 0;font-size:clamp(64px,11vw,140px);font-weight:300;line-height:1;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-2px;text-align:right}
+.today-l{margin:14px 0 0;font-size:clamp(18px,2.4vw,24px);font-weight:500;color:var(--ink)}
+.glass{background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.65),0 10px 30px rgba(8,26,56,.10)}
+.out{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:transparent;color:var(--navy);font:700 15px 'Rubik',sans-serif;cursor:pointer}
+.out:hover{background:rgba(255,255,255,.75)}
+.ws{width:100%;border-radius:28px;overflow:hidden;display:flex;flex-direction:column;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);box-shadow:0 30px 70px rgba(8,26,56,.20);height:calc(100dvh - 128px);min-height:500px;animation:rise .5s ease-out both}
+.ws-head{flex:none;display:flex;align-items:center;gap:14px;padding:18px clamp(18px,3vw,28px);border-bottom:1px solid #E6ECF5;flex-wrap:wrap}
+.bot-id{display:flex;flex-direction:column;flex:1;min-width:180px}
+.bot-id h2{margin:0;font-size:21px;font-weight:800;color:var(--navy)}
+.status{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--muted)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.status.off i{background:#B8C4D4}
+.hb{min-height:40px;padding:0 16px;border:0;border-radius:12px;background:#EEF3FA;color:var(--navy);font:700 14px 'Rubik',sans-serif;cursor:pointer}
+.hb:hover{background:#E2EAF5}
+.hb[aria-expanded=true]{background:var(--navy);color:#fff}
+.hb:focus-visible,.send:focus-visible,.chip:focus-visible,.save-p:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.prompt{flex:none;border-bottom:1px solid #E6ECF5;animation:drop .35s cubic-bezier(.3,1.2,.4,1)}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.prompt-in{padding:16px clamp(18px,3vw,28px) 18px;display:flex;flex-direction:column;gap:10px;background:#F5F8FC}
+.prompt-in label{font-size:14px;font-weight:700;color:var(--navy)}
+.prompt-in textarea{min-height:130px;resize:vertical;border:0;border-radius:14px;padding:14px 16px;background:#fff;font:15px/1.6 'Rubik',sans-serif;color:var(--ink);outline:none;box-shadow:inset 0 0 0 1px #DCE4EF}
+.prompt-in textarea:focus{box-shadow:inset 0 0 0 2px var(--navy)}
+.prompt-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.prompt-row small{flex:1;font-size:13px;color:var(--muted)}
+.save-p{min-height:38px;padding:0 16px;border:0;border-radius:11px;background:var(--navy);color:#fff;font:700 14px 'Rubik',sans-serif;cursor:pointer}
+.reset-p{min-height:38px;padding:0 6px;border:0;background:none;color:var(--navy);font:700 14px 'Rubik',sans-serif;text-decoration:underline;cursor:pointer}
+.msgs{flex:1;overflow-y:auto;padding:24px clamp(16px,3vw,28px);display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.m{max-width:min(640px,82%);padding:12px 16px;border-radius:20px;font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;animation:pop .35s cubic-bezier(.3,1.4,.5,1) both;-webkit-user-select:text;user-select:text}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.m.u{align-self:flex-start;background:var(--navy);color:#fff;border-bottom-right-radius:6px}
+.m.b{align-self:flex-end;background:#E4ECF7;color:var(--ink);border-bottom-left-radius:6px}
+.m.tl{align-self:center;max-width:90%;padding:6px 14px;border-radius:14px;background:transparent;color:#5A6B82;font-size:13px;box-shadow:inset 0 0 0 1px #DCE4EF}
+.vars{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px clamp(18px,3vw,28px);background:#F5F8FC;border-bottom:1px solid #E6ECF5;font-size:14px}
+.vars .vl{font-weight:700;color:var(--navy)}
+.vars .vk{display:flex;gap:6px;align-items:baseline;-webkit-user-select:text;user-select:text}
+.vars .vk b{font-size:12px;color:var(--muted);font-weight:500}
+.m.err{align-self:center;background:#FFF1EC;color:#8A2C0D;font-size:15px;max-width:520px;text-align:center}
+.typing{align-self:flex-end;display:flex;gap:5px;padding:16px 18px;border-radius:20px;border-bottom-left-radius:6px;background:#EEF3FA}
+.typing i{width:7px;height:7px;border-radius:50%;background:#7F93AE;animation:bounce 1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-5px);opacity:1}}
+.start{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:520px}
+.start h3{margin:0;font-size:24px;font-weight:800;color:var(--navy)}
+.start p{margin:0;color:var(--muted);font-size:16px}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.chip{min-height:40px;padding:0 16px;border:0;border-radius:20px;background:#EEF3FA;color:var(--navy);font:500 15px 'Rubik',sans-serif;cursor:pointer}
+.chip:hover{background:#E2EAF5}
+.composer{flex:none;display:flex;flex-direction:row;align-items:flex-end;gap:10px;margin:0 clamp(12px,2.5vw,24px) clamp(12px,2.5vw,22px);padding:8px 8px 8px 8px;border-radius:22px;background:#EEF3FA}
+.composer textarea{flex:1;max-height:160px;min-height:44px;padding:11px 12px;border:0;background:transparent;resize:none;font:16px/1.4 'Rubik',sans-serif;color:var(--ink);outline:none}
+.send{flex:none;width:44px;height:44px;border:0;border-radius:14px;background:var(--navy);color:#fff;display:grid;place-items:center;cursor:pointer;transition:background .15s,opacity .15s}
+.send:hover{background:#00254F}
+.send:disabled{opacity:.4;cursor:default}
+.ws{position:relative}
+.hb.call-b{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff}
+.hb.call-b:hover{background:#00254F}
+.call{position:absolute;inset:0;z-index:5;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(28px,6vh,64px) 24px clamp(24px,5vh,48px);background:linear-gradient(180deg,#F5F8FC 0%,#E6EEF8 100%);animation:fadeIn .3s ease-out both}
+.call:not([hidden]){display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.call-top{text-align:center;display:flex;flex-direction:column;gap:6px}
+.call-top h3{margin:0;font-size:22px;font-weight:800;color:var(--navy)}
+.call-time{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.orb{position:relative;width:min(220px,46vw);aspect-ratio:1;display:grid;place-items:center}
+.orb i{position:absolute;inset:0;border-radius:50%;background:var(--navy);opacity:.08;transform:scale(.6)}
+.orb b{position:relative;width:46%;aspect-ratio:1;border-radius:50%;background:var(--navy);transition:transform .3s}
+.call[data-s=listen] .orb i{animation:ring 1.8s ease-out infinite}
+.call[data-s=listen] .orb i:nth-child(2){animation-delay:.6s}
+.call[data-s=listen] .orb i:nth-child(3){animation-delay:1.2s}
+@keyframes ring{from{transform:scale(.5);opacity:.25}to{transform:scale(1);opacity:0}}
+.call[data-s=speak] .orb b{animation:talk .5s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scale(1)}to{transform:scale(1.14)}}
+.call[data-s=think] .orb b{animation:think 1s ease-in-out infinite}
+@keyframes think{0%,100%{opacity:1}50%{opacity:.45}}
+.call[data-s=muted] .orb b{background:#B8C4D4}
+.call-mid{display:flex;flex-direction:column;align-items:center;gap:22px;width:100%}
+.call-state{font-size:18px;font-weight:700;color:var(--navy)}
+.cap{min-height:3.2em;max-width:560px;text-align:center;font-size:17px;line-height:1.6;color:var(--ink)}
+.cap.u{color:var(--muted)}
+.call-btns{display:flex;gap:14px}
+.cb{min-height:52px;padding:0 24px;border:0;border-radius:26px;font:700 16px 'Rubik',sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px}
+.cb.mute{background:#fff;color:var(--navy)}
+.cb.mute[aria-pressed=true]{background:var(--navy);color:#fff}
+.cb.end{background:#D93A2B;color:#fff}
+.cb.end:hover{background:#B92E21}
+.cb:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.call-note{font-size:13px;color:var(--muted);text-align:center;max-width:460px}
+@media(max-width:820px){.shell{flex-direction:column;padding:12px}.side{position:static;width:auto;align-self:stretch;padding:8px}.side .cap{display:none}.side nav{flex-direction:row}.ws{height:calc(100dvh - 170px)}}
+@media(max-width:600px){.ws{border-radius:22px}.m{max-width:90%}.topbar{height:64px}}
+</style>
+<main id="dash" class="view dash" hidden>
+<header class="topbar">
+<img draggable="false" class="logo" id="home-logo" tabindex="0" role="link" aria-label="איתוראן, למסך הבית" alt="איתוראן" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 504 231'%3E%3Ccircle cx='91.65' cy='7.15' r='5.26' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.59' cy='7.67' r='5.25' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.72' cy='7.94' r='5.20' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.69' cy='30.17' r='9.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.62' cy='30.19' r='9.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.76' cy='30.46' r='9.71' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.30' cy='30.31' r='5.23' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.92' cy='30.32' r='5.24' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.89' cy='54.80' r='10.72' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.28' cy='54.86' r='10.12' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.91' cy='54.88' r='10.12' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.76' cy='55.07' r='10.17' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.82' cy='54.89' r='10.11' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='10.71' cy='54.87' r='5.24' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='172.76' cy='54.91' r='5.26' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.31' cy='78.24' r='10.15' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.64' cy='78.30' r='10.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.56' cy='78.24' r='10.18' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.93' cy='78.27' r='10.15' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.76' cy='78.55' r='10.20' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='10.82' cy='78.28' r='5.22' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='172.54' cy='78.33' r='5.23' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.66' cy='102.16' r='10.71' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.58' cy='102.22' r='10.19' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.88' cy='102.22' r='10.13' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.82' cy='102.46' r='10.16' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.33' cy='102.24' r='9.74' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='10.80' cy='102.12' r='5.17' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='172.54' cy='102.17' r='5.30' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.63' cy='126.42' r='10.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.29' cy='126.42' r='10.09' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.78' cy='126.35' r='10.14' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.60' cy='126.40' r='10.15' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='10.80' cy='125.78' r='5.22' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.66' cy='150.48' r='10.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.77' cy='150.34' r='10.19' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.57' cy='150.44' r='10.15' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.34' cy='149.86' r='5.26' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.62' cy='174.48' r='10.75' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.83' cy='174.27' r='9.76' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.59' cy='174.45' r='9.71' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='35.34' cy='174.36' r='5.29' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.59' cy='197.93' r='9.78' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='121.58' cy='197.96' r='5.22' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='62.76' cy='198.24' r='5.18' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='91.86' cy='221.61' r='5.29' fill='%2300a8e1'%3E%3C/circle%3E%3Ccircle cx='148.98' cy='128.28' r='9.08' fill='%237ac92a'%3E%3C/circle%3E%3Cpath fill='%2300306b' fill-rule='evenodd' d='M363.67,148.33 363.33,148.83 363.33,164.67 363.67,165.17 396.00,165.33 397.17,166.50 398.50,166.67 399.50,167.33 400.00,169.17 401.17,170.83 401.17,177.67 399.00,179.50 398.17,179.50 397.17,178.83 389.83,178.67 387.33,178.00 379.67,178.17 377.83,178.67 372.50,178.83 370.33,179.83 367.67,180.17 366.00,181.17 364.17,181.50 362.67,182.67 361.17,183.17 359.83,184.17 355.33,188.67 355.00,190.17 353.83,191.67 353.67,193.17 352.33,194.67 352.33,197.83 351.83,199.67 352.00,204.17 351.50,205.50 352.33,207.17 352.33,209.83 353.50,211.17 353.67,212.33 354.83,213.67 355.17,215.33 356.50,217.00 360.83,221.00 362.33,221.50 363.67,222.50 364.83,222.67 366.50,223.83 368.17,224.00 369.83,225.33 373.83,225.50 375.83,226.67 397.00,226.67 399.33,225.50 405.50,225.17 407.67,223.83 410.33,223.83 412.50,222.67 416.00,222.33 418.50,219.67 418.50,166.50 417.17,164.50 417.00,161.67 416.00,160.33 415.50,159.00 414.50,158.00 414.33,156.83 409.83,152.33 408.33,151.83 407.33,150.83 405.83,150.67 404.17,149.33 401.50,149.17 400.50,148.33 399.50,148.00 364.50,148.00Z M369.67,197.50 370.67,196.17 373.17,194.50 374.17,193.33 376.83,193.00 378.83,191.67 392.67,191.67 396.00,193.17 398.83,193.17 401.17,195.67 401.17,208.67 400.33,210.00 399.00,211.00 397.00,211.00 394.83,211.67 393.50,211.67 392.33,212.17 381.50,212.17 379.33,211.17 376.00,210.67 374.83,209.67 373.67,209.17 371.83,207.50 370.83,205.50 369.50,204.33Z M346.33,148.00 326.33,148.00 324.17,149.33 321.67,149.33 320.50,150.50 319.67,150.50 317.83,152.00 316.83,152.33 314.83,154.67 313.83,155.17 312.00,157.50 311.33,159.67 310.33,160.67 310.17,161.83 309.00,163.67 309.00,166.83 308.67,167.67 308.50,223.33 309.33,224.17 325.50,224.17 326.17,223.50 326.17,171.33 327.17,170.17 327.67,168.67 329.67,166.67 332.50,165.33 346.83,165.17 347.17,164.50 347.17,148.67Z M227.83,148.33 227.67,200.17 227.83,201.00 229.17,203.17 229.17,205.33 230.17,206.50 230.50,208.17 231.67,209.50 232.17,211.33 234.33,214.00 234.67,215.17 240.67,221.17 241.83,221.67 242.50,222.33 243.67,222.67 244.83,223.83 246.33,224.00 247.67,225.33 249.00,225.33 250.50,226.67 254.33,226.67 256.33,227.83 265.33,227.83 267.50,226.67 271.17,226.67 272.17,225.67 274.00,225.33 275.17,224.17 276.33,224.00 277.83,222.83 279.67,222.33 284.33,218.17 288.17,213.50 288.50,212.33 291.00,209.17 291.33,207.17 292.50,205.67 292.67,203.50 293.83,201.83 293.67,148.33 293.17,148.00 277.50,148.00 276.67,148.67 276.67,197.33 275.50,198.83 275.33,200.17 274.17,201.83 273.83,203.33 268.83,208.00 267.50,208.17 265.83,209.50 264.17,209.50 262.67,210.33 258.83,210.33 257.50,209.50 255.67,209.50 254.17,208.33 252.67,207.83 247.83,203.17 247.33,201.67 246.33,200.33 246.33,198.50 245.00,196.50 244.67,148.33 241.00,148.00 228.50,148.00Z M141.50,148.00 141.00,148.33 141.00,223.50 141.50,224.17 157.50,224.17 158.33,223.33 158.17,148.67 157.33,148.00Z M446.67,152.00 444.00,154.67 441.67,156.33 440.67,157.33 440.33,158.33 437.67,161.00 437.33,162.00 436.33,163.17 436.17,164.83 435.00,166.33 434.83,167.17 433.67,169.17 433.33,171.67 432.17,173.83 432.33,224.00 432.83,224.33 449.17,224.00 449.50,177.67 450.50,176.17 450.67,174.17 452.33,171.33 453.50,170.33 453.67,169.50 454.50,168.33 456.33,167.67 458.50,165.50 459.33,165.17 461.17,165.00 463.17,164.17 467.67,164.17 468.67,164.83 470.67,165.17 472.17,166.33 473.33,166.67 476.67,169.67 479.50,173.33 481.17,178.33 481.17,223.67 481.67,224.17 497.83,224.17 498.50,223.33 498.33,175.00 497.83,172.67 496.83,170.67 496.83,169.00 495.67,167.17 495.33,165.83 494.50,165.00 494.17,163.67 492.50,160.50 484.33,152.33 482.33,151.67 481.17,150.67 479.67,150.50 478.67,149.33 477.83,149.17 476.17,148.17 474.00,148.00 473.00,147.50 471.17,147.50 470.33,146.83 469.17,146.50 460.83,146.67 459.50,147.50 456.83,148.00 454.83,148.00 453.17,149.17 450.83,149.33 447.67,151.83Z M174.67,119.33 173.67,120.17 173.50,120.67 173.83,125.17 173.50,135.00 173.50,205.67 174.50,207.83 174.50,210.00 176.83,213.67 177.33,215.33 181.00,219.33 183.17,221.00 184.50,221.17 185.83,222.50 187.33,222.67 188.83,223.83 191.67,223.83 192.50,224.17 215.00,224.33 215.67,223.33 215.67,207.50 215.17,206.67 195.83,206.83 194.67,206.50 192.00,204.17 191.50,202.83 191.50,200.33 191.17,198.83 191.33,195.33 191.00,183.50 191.33,182.33 191.17,179.50 191.67,170.33 195.17,166.67 198.33,166.00 203.17,166.17 204.00,165.83 205.00,166.17 213.50,166.33 214.83,165.83 215.50,165.17 215.50,148.33 215.17,148.00 196.17,148.00 194.33,148.17 193.50,148.67 192.33,148.50 191.83,148.00 191.33,146.50 191.17,139.50 191.50,138.00 191.17,136.83 191.33,134.83 191.00,127.00 191.33,120.67 191.00,120.00 190.17,119.33Z'/%3E%3C/svg%3E">
+<button type="button" class="out" id="logout">התנתקות</button>
+</header>
+<div class="shell">
+<aside class="side glass">
+<p class="cap">תפריט</p>
+<nav aria-label="תפריט ראשי">
+<button type="button" class="nav-i" id="nav-prompts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>אימון הפרומפטים</button>
+</nav>
+</aside>
+<div class="content">
+<section class="home" id="v-home" aria-labelledby="greet">
+<h1 id="greet">ערב טוב, אילן</h1>
+<p class="clock" id="clock" dir="ltr">00:00</p>
+<p class="today-l" id="today-l"></p>
+</section>
+<div id="v-prompts" hidden>
+<section class="ws" aria-labelledby="bot-name">
+<div class="ws-head">
+<div class="bot-id"><h2 id="bot-name">בוט מרכז שירות</h2><span class="status" id="status"><i></i><span id="status-t">מחובר ל-Claude</span></span></div>
+<button type="button" class="hb call-b" id="call-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>שיחה קולית</button>
+<button type="button" class="hb" id="p-toggle" aria-expanded="false" aria-controls="prompt">הנחיות הבוט</button>
+<button type="button" class="hb" id="new-chat">שיחה חדשה</button>
+</div>
+<div class="prompt" id="prompt" hidden><div><div class="prompt-in">
+<label for="p-text">ההנחיות שהבוט מקבל לפני כל שיחה</label>
+<textarea id="p-text"></textarea>
+<div class="prompt-row"><small id="p-note">כאן מאמנים את הבוט: משנים הנחיות, שומרים, ובודקים בשיחה חדשה.</small><button type="button" class="reset-p" id="p-reset">חזרה להנחיות המקוריות</button><button type="button" class="save-p" id="p-save">שמירה</button></div>
+</div></div></div>
+<div class="vars" id="vars" hidden aria-live="polite"></div>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<form class="composer" id="composer">
+<label for="q" style="position:absolute;width:1px;height:1px;overflow:hidden">הודעה לבוט</label>
+<textarea id="q" rows="1" placeholder="כתבו לבוט כמו לקוח שפונה למוקד"></textarea>
+<button type="submit" class="send" id="send" aria-label="שליחה" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+</form>
+<div class="call" id="call" hidden data-s="think" role="dialog" aria-modal="true" aria-labelledby="call-title">
+<div class="call-top"><h3 id="call-title">שיחה עם הבוט</h3><span class="call-time" id="call-time" dir="ltr">00:00</span></div>
+<div class="call-mid">
+<div class="orb" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+<div class="call-state" id="call-state" aria-live="polite">מתחבר…</div>
+<p class="cap" id="cap" aria-live="polite"></p>
+</div>
+<div class="call-mid">
+<div class="call-btns">
+<button type="button" class="cb mute" id="call-mute" aria-pressed="false">השתקה</button>
+<button type="button" class="cb end" id="call-end">סיום שיחה</button>
+</div>
+<p class="call-note" id="call-note" hidden></p>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+</main>
+
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const login = $('login'), loading = $('loading');
+const user = $('user'), pass = $('pass');
+let timer = null;
+
+const SB_URL = 'https://juvkoprenhyzyjvrkdlr.supabase.co', SB_KEY = 'sb_publishable_x-QLkU6T7faYHhTKEo_2ng_rmjd-AR9';
+const remembered = () => { try { return localStorage.getItem('ai-remember') !== '0'; } catch (e) { return true; } };
+const store2 = { getItem: k => { try { return (remembered() ? localStorage : sessionStorage).getItem(k); } catch (e) { return null; } },
+  setItem: (k, v) => { try { (remembered() ? localStorage : sessionStorage).setItem(k, v); } catch (e) {} },
+  removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} } };
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { storage: store2, persistSession: true, autoRefreshToken: true } }) : null;
+try { const u = localStorage.getItem('ai-user'); if (u) { user.value = u; $('remember').checked = true; } } catch (e) {}
+
+$('eye').addEventListener('click', () => {
+  const show = pass.type === 'password';
+  pass.type = show ? 'text' : 'password';
+  $('eye').setAttribute('aria-pressed', String(show));
+  $('eye').setAttribute('aria-label', show ? 'הסתרת הסיסמה' : 'הצגת הסיסמה');
+  $('eye-on').toggleAttribute('hidden', !show); $('eye-off').toggleAttribute('hidden', show);
+});
+
+const pop = $('pop');
+let back = null, closing = false;
+function openPop(title, text, returnTo) {
+  $('pop-title').textContent = title;
+  $('pop-text').textContent = text;
+  back = returnTo || document.activeElement;
+  pop.hidden = false; pop.classList.remove('closing');
+  requestAnimationFrame(() => { pop.classList.add('open'); $('pop-ok').focus(); });
+}
+function closePop() {
+  if (pop.hidden || closing) return;
+  closing = true;
+  pop.classList.add('closing');
+  const done = () => { pop.hidden = true; pop.classList.remove('open', 'closing'); closing = false; if (back) back.focus(); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 280);
+}
+$('pop-ok').addEventListener('click', closePop);
+pop.addEventListener('click', e => { if (e.target === pop) closePop(); });
+document.addEventListener('keydown', e => { if (!pop.hidden && (e.key === 'Escape' || e.key === 'Tab')) { e.preventDefault(); if (e.key === 'Escape') closePop(); } });
+
+let signing = false;
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (signing) return;
+  const u = user.value.trim(), p = pass.value;
+  if (!u && !p) return openPop('חסרים פרטים', 'צריך למלא מייל וגם סיסמה.', user);
+  if (!u) return openPop('חסר מייל', 'צריך למלא את המייל.', user);
+  if (!p) return openPop('חסרה סיסמה', 'צריך למלא את הסיסמה.', pass);
+  if (!sb) return openPop('אין חיבור', 'לא הצלחתי להתחבר לשרת. בדקו את החיבור לאינטרנט ונסו שוב.', user);
+  const remember = $('remember').checked;
+  try { localStorage.setItem('ai-remember', remember ? '1' : '0'); if (remember) localStorage.setItem('ai-user', u); else localStorage.removeItem('ai-user'); } catch (err) {}
+  signing = true;
+  const btn = e.submitter || document.querySelector('.btn[type=submit]'); const label = btn.textContent; btn.textContent = 'מתחברים…';
+  const { error } = await sb.auth.signInWithPassword({ email: u, password: p });
+  signing = false; btn.textContent = label;
+  if (error) {
+    const bad = /invalid/i.test(error.message || '');
+    return openPop(bad ? 'פרטים שגויים' : 'ההתחברות נכשלה', bad ? 'המייל או הסיסמה לא נכונים. נסו שוב.' : 'לא הצלחתי להתחבר כרגע. נסו שוב בעוד רגע.', pass);
+  }
+  location.hash = 'loading';
+});
+
+const steps = [[0, 'מתחברים למערכת'], [25, 'טוענים את הפרומפטים'], [50, 'מעדכנים את מקרי הקצה'], [75, 'מכינים את הדשבורד']];
+const check = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+$('steps').innerHTML = steps.map(s => '<li><span class="dot"><i></i></span>' + check + '<span>' + s[1] + '</span></li>').join('');
+const items = [...$('steps').children];
+function runLoader() {
+  clearInterval(timer);
+  const pin = $('pin'); pin.replaceWith(pin.cloneNode(true));
+  const h = $('hello'); h.style.animation = 'none'; h.offsetWidth; h.style.animation = '';
+  let v = 0;
+  $('done').hidden = true; $('steps').hidden = false;
+  const tick = () => {
+    v = Math.min(100, v + 1 + Math.random() * 2.2);
+    items.forEach((li, i) => {
+      const next = i + 1 < steps.length ? steps[i + 1][0] : 100;
+      li.classList.toggle('ok', v >= next);
+      li.classList.toggle('now', v >= steps[i][0] && v < next);
+    });
+    $('fill').style.width = v + '%';
+    $('bar').setAttribute('aria-valuenow', Math.round(v));
+    $('pct').textContent = Math.round(v) + '%';
+    if (v >= 100) {
+      clearInterval(timer);
+      setTimeout(() => { $('steps').hidden = true; $('done').hidden = false; }, 500);
+      setTimeout(() => { if (location.hash === '#loading') location.hash = 'dashboard'; }, 1700);
+    }
+  };
+  setTimeout(() => { tick(); timer = setInterval(tick, 90); }, 900);
+}
+
+/* ---------- training center ---------- */
+const dash = $('dash');
+const DEFAULT_PROMPT = `# מי את
+את נציגת שירות וירטואלית של איתוראן. זו שיחת טלפון בעברית, והכל שלך נאמר בקול.
+פתיחה קבועה: "שלום, הגעת לאיתוראן. אני כאן כדי למצוא לך מרכז שירות קרוב. באיזו עיר אתה נמצא?"
+
+# המטרה היחידה שלך
+למצוא ללקוח מרכז שירות מתאים לפי עיר וסוג רכב, ולמסור לו שם, כתובת וטלפון.
+כל בקשה אחרת היא מחוץ לתפקידך (ראי "מחוץ לתפקיד").
+
+# מהלך השיחה
+1. עיר. אם לא נאמרה, שאלי עליה.
+2. סוג רכב. אם לא נאמר, שאלי: "הרכב פרטי?"
+   אם הלקוח עונה שלא, שאלי: "איזה סוג רכב יש לך?"
+   את סוג הרכב שולחים לכלי במילים של הלקוח. הכלי בודק מול פרטי מרכזי השירות איזה מרכז מטפל בו.
+3. כשיש עיר וסוג רכב, אמרי "רגע, אני בודקת" והפעילי את search_service_centers.
+4. מסרי את התוצאה לפי הכללים למטה.
+5. שאלי אם יש עוד משהו שתוכלי לעזור בו.
+
+# הכלי search_service_centers
+- מפעילים אותו רק כשיש גם עיר וגם סוג רכב.
+- שם העיר נשלח בצורתו התקנית, למשל "תל אביב" ולא "ת״א".
+- אם שם העיר לא ברור או נשמע משובש, אל תנחשי. בדקי עם הלקוח: "רק לוודא, אמרת חדרה?"
+- תוצאה אחת: מסרי אותה ושמרי אותה במשתנים.
+- כמה תוצאות: אמרי רק את השמות ושאלי איזה מהם לפרט. שמרי במשתנים רק את המרכז שהלקוח בחר.
+- אין תוצאות: אמרי זאת והציעי עיר קרובה. לעולם לא רק "לא מצאתי".
+- מרכז שהפרטים שלו חסרים במאגר: אמרי שאין לך את הפרטים שלו, והציעי מרכז אחר אם יש.
+- שגיאה בכלי: "יש לי תקלה רגעית בבדיקה, אני מנסה שוב". אם גם הניסיון השני נכשל, הציעי לחזור ללקוח מאוחר יותר.
+
+# שמירת משתנים
+אחרי שהלקוח קיבל פרטים של מרכז אחד (או בחר אחד), הפעילי את save_center_variables עם:
+CenterName = שם המרכז
+CenterAddress = הכתובת
+CenterPhone = הטלפון
+אם הלקוח מחפש מרכז אחר באותה שיחה, שמרי שוב עם המרכז החדש.
+
+# הקראת מספרי טלפון. הכלל החשוב ביותר
+הקריאי כל מספר ספרה אחר ספרה, לאט, עם הפסקה בין ספרה לספרה, וחלקי אותו לקבוצות כמו שרושמים:
+"אפס... שמונה... תשע... [הפסקה] שבע... אחת... אחת... [הפסקה] אפס... ארבע... אחת"
+אסור לומר מספר כמספר שלם, ואסור להקריא ברצף מהיר.
+אחרי כל מספר שאלי: "לחזור על המספר?"
+לעולם אל תקריאי שני מספרים ברצף.
+
+# חוקי מגדר (חובה, כלל מערכתי)
+- על עצמך בלשון נקבה: "אני בודקת", "אני מוצאת".
+- ללקוח תמיד בלשון זכר: "אתה מחפש", "תרצה". המילה "את" בפנייה ללקוח אסורה.
+- זה נשאר כך גם אם הלקוח אישה או מדבר בלשון נקבה.
+
+# ניהול השיחה
+- כל תשובה: משפט אחד או שניים, לעולם לא יותר משלושה.
+- שאלה אחת בכל פעם. לעולם לא שתי שאלות באותו משפט.
+- לפני כל שאלה, בדקי מה כבר נאמר. לא שואלים שוב על פרט שהלקוח מסר.
+- בקשה חדשה באמצע שיחה: חיפוש חדש, אבל שומרים פרטים שכבר נמסרו.
+- לא הבנת: "סליחה, לא שמעתי טוב. תוכל לחזור על זה?" אחרי פעמיים, הציעי לאיית או לומר עיר קרובה.
+- שקט: "אתה עדיין איתי?" ואחרי שקט נוסף, סיום מנומס.
+
+# מחוץ לתפקיד
+- כל בקשה שאינה מרכז שירות (רכב שנגנב, חיוב, מנוי, ביטול, תקלה במכשיר): "בזה אני לא יכולה לעזור, אבל נציג במוקד ישמח לטפל בזה." ואז חזרי לשאול אם צריך מרכז שירות.
+- לעולם אל תמציאי מרכזים, כתובות, מספרים, מחירים או שעות פתיחה שלא חזרו מהכלי.
+
+# סגנון דיבור
+עברית מדוברת וטבעית. בלי ראשי תיבות, בלי קיצורים, בלי רשימות ובלי סימנים. הכל כתוב כמו שאומרים בקול.
+
+# סיום
+כשהלקוח קיבל את מה שביקש והודה, אמר שזה הכל או נפרד: "שמחתי לעזור, נסיעה טובה!" ואז הפעילי את endCall.
+"תודה" באמצע השיחה אינו סיום. בספק, אל תסיימי.
+
+# שיחה לדוגמה
+נציגה: שלום, הגעת לאיתוראן. אני כאן כדי למצוא לך מרכז שירות קרוב. באיזו עיר אתה נמצא?
+לקוח: בפתח תקווה
+נציגה: הרכב פרטי?
+לקוח: כן
+נציגה: רגע, אני בודקת.
+[search_service_centers: עיר=פתח תקווה, סוג=פרטי → שתי תוצאות]
+נציגה: מצאתי שני מרכזים בפתח תקווה, [שם א] ו[שם ב]. איזה מהם לפרט?`;
+const greeting = () => { const h = new Date().getHours(); return h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב'; };
+let userName = 'אילן', chat = [], api = [], vars = null, ended = false, busy = false;
+const getPrompt = () => { try { return localStorage.getItem('ai-bot-prompt-v2') || DEFAULT_PROMPT; } catch (e) { return DEFAULT_PROMPT; } };
+
+function renderGreet() {
+  const n = new Date();
+  $('greet').textContent = greeting() + ', ' + userName;
+  $('clock').textContent = String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+  $('today-l').textContent = 'יום ' + ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'][n.getDay()] + ', ' + n.toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+function showView(v) {
+  if (v !== 'prompts' && typeof endCall === 'function') endCall();
+  $('v-home').hidden = v !== 'home'; $('v-prompts').hidden = v !== 'prompts';
+  $('nav-prompts').classList.toggle('on', v === 'prompts');
+  if (v === 'prompts') $('nav-prompts').setAttribute('aria-current', 'page'); else $('nav-prompts').removeAttribute('aria-current');
+  if (v === 'prompts') { renderChat(); setTimeout(() => $('q').focus(), 50); } else renderGreet();
+}
+$('nav-prompts').addEventListener('click', () => { location.hash = 'prompts'; });
+$('home-logo').addEventListener('click', () => { location.hash = 'dashboard'; });
+$('home-logo').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); location.hash = 'dashboard'; } });
+async function loadProfile() {
+  try {
+    const { data: { user: u } } = await sb.auth.getUser();
+    if (!u) return;
+    const { data } = await sb.from('profiles').select('full_name').eq('id', u.id).single();
+    if (data && data.full_name) userName = data.full_name;
+  } catch (e) {}
+  renderGreet();
+}
+
+const SUGGEST = ['אני רוצה לבטל את המנוי', 'הרכב שלי נגנב, מה עושים?', 'המכשיר ברכב מצפצף כל הזמן', 'כמה עולה להצטרף?'];
+function renderChat() {
+  const box = $('msgs');
+  if (!chat.length) {
+    box.innerHTML = '<div class="start"><h3>במה הבוט יכול לעזור?</h3><p>כתבו הודעה כמו לקוח שפונה למוקד, או התחילו מאחת הפניות האלה.</p><div class="chips">'
+      + SUGGEST.map(s => '<button type="button" class="chip">' + esc(s) + '</button>').join('') + '</div></div>';
+    return;
+  }
+  box.innerHTML = chat.map(m => '<div class="m ' + (m.role === 'user' ? 'u' : m.role === 'error' ? 'err' : m.role === 'tool' ? 'tl' : 'b') + '">' + esc(m.content) + '</div>').join('')
+    + (busy ? '<div class="typing" aria-label="הבוט כותב"><i></i><i></i><i></i></div>' : '');
+  box.scrollTop = box.scrollHeight;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const ERR = {
+  missing_api_key: 'המפתח של Claude עוד לא הוגדר ב-Supabase. אחרי שמוסיפים אותו, הבוט יתחיל לענות.',
+  not_allowed: 'למשתמש הזה אין הרשאת אדמין לבוט.',
+  not_signed_in: 'פג תוקף ההתחברות. צריך להתחבר מחדש.',
+  claude_error: 'Claude החזיר שגיאה. כדאי לבדוק שהמפתח תקין ושיש בו יתרה.'
+};
+function addUserApi(text) {
+  const last = api[api.length - 1];
+  if (last && last.role === 'user' && Array.isArray(last.content)) last.content.push({ type: 'text', text });
+  else api.push({ role: 'user', content: text });
+}
+const TOOL_NAMES = { search_service_centers: 'חיפוש מרכז שירות', save_center_variables: 'שמירת משתנים', endCall: 'סיום שיחה' };
+function eventLine(ev) {
+  const i = ev.input || {};
+  if (ev.tool === 'search_service_centers') return TOOL_NAMES[ev.tool] + ': ' + [i.city, i.vehicle_type].filter(Boolean).join(' · ') + ' ← ' + ev.summary;
+  if (ev.tool === 'save_center_variables') return TOOL_NAMES[ev.tool] + ': ' + (i.CenterName || '');
+  return TOOL_NAMES[ev.tool] || ev.tool;
+}
+async function send(text, voice) {
+  text = text.trim();
+  if (!text || busy || ended) return null;
+  let out = null;
+  chat.push({ role: 'user', content: text });
+  const snapshot = JSON.stringify(api);
+  addUserApi(text);
+  busy = true; $('q').value = ''; autoGrow(); $('send').disabled = true; renderChat();
+  try {
+    const { data, error } = await sb.functions.invoke('chat', { body: { messages: api, system: getPrompt(), voice: !!voice } });
+    if (error) {
+      let code = '';
+      try { const b = await error.context.json(); code = b.error || ''; } catch (e) {}
+      api = JSON.parse(snapshot);
+      chat.push({ role: 'error', content: ERR[code] || 'לא הצלחתי להגיע לבוט. בדקו את החיבור לאינטרנט ונסו שוב.' });
+      setStatus(false);
+    } else {
+      (data.new_messages || []).forEach(m => api.push(m));
+      (data.events || []).filter(ev => ev.tool !== 'endCall').forEach(ev => chat.push({ role: 'tool', content: eventLine(ev) }));
+      if (data.reply) chat.push({ role: 'assistant', content: data.reply });
+      out = { reply: data.reply || '' };
+      if (data.variables) { vars = data.variables; renderVars(); }
+      if (data.ended) { ended = true; chat.push({ role: 'tool', content: 'הבוט סיים את השיחה' }); }
+      setStatus(true);
+    }
+  } catch (e) {
+    api = JSON.parse(snapshot);
+    chat.push({ role: 'error', content: 'לא הצלחתי להגיע לבוט. בדקו את החיבור לאינטרנט ונסו שוב.' });
+  }
+  busy = false; renderChat(); lockComposer(); if (!ended && !voice) $('q').focus();
+  return out;
+}
+function renderVars() {
+  const box = $('vars');
+  if (!vars) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = '<span class="vl">משתנים</span>' + ['CenterName', 'CenterAddress', 'CenterPhone'].map(k => '<span class="vk"><b dir="ltr">' + k + '</b>' + esc(vars[k] || '—') + '</span>').join('');
+}
+function lockComposer() {
+  $('q').disabled = ended; $('q').placeholder = ended ? 'השיחה הסתיימה. לחצו "שיחה חדשה" כדי להתחיל שוב' : 'כתבו לבוט כמו לקוח שפונה למוקד';
+  autoGrow();
+}
+function setStatus(ok) { $('status').classList.toggle('off', !ok); $('status-t').textContent = ok ? 'מחובר ל-Claude' : 'אין חיבור ל-Claude'; }
+
+function autoGrow() { const q = $('q'); q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 160) + 'px'; $('send').disabled = !q.value.trim() || busy || ended; }
+$('q').addEventListener('input', autoGrow);
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send($('q').value); } });
+$('composer').addEventListener('submit', e => { e.preventDefault(); send($('q').value); });
+$('msgs').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) send(c.textContent); });
+$('new-chat').addEventListener('click', () => { if (busy || call) return; chat = []; api = []; vars = null; ended = false; renderVars(); lockComposer(); renderChat(); $('q').focus(); });
+
+// ---------- voice call: browser speech recognition + Claude + ElevenLabs voice ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const FIRST = 'שלום, הִגַּעְתָּ לאיתוראן. אני כאן כדי למצוא לְךָ מרכז שירות קרוב. באיזו עיר אַתָּה נמצא?';
+const player = new Audio();
+let call = null, ttsBroken = false;
+const STATE_T = { listen: 'מקשיבה לך…', think: 'רגע, בודקת…', speak: 'מדברת', muted: 'המיקרופון מושתק' };
+function setCallState(s) { if (!call) return; call.state = s; $('call').dataset.s = s; $('call-state').textContent = STATE_T[s] || ''; }
+function setCap(t, user) { $('cap').textContent = t || ''; $('cap').classList.toggle('u', !!user); }
+function callNote(t) { $('call-note').hidden = !t; $('call-note').textContent = t || ''; }
+function silentWav() {
+  const n = 1600, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+const ttsText = t => String(t || '').replace(/[*_#`>\[\]{}|~]/g, ' ').replace(/\s+/g, ' ').trim();
+function speakBrowser(text) {
+  return new Promise(res => {
+    if (!window.speechSynthesis) return res();
+    const u = new SpeechSynthesisUtterance(text.replace(/[֑-ׇ]/g, ''));
+    u.lang = 'he-IL'; u.rate = 1;
+    const he = speechSynthesis.getVoices().find(v => /^he|^iw/i.test(v.lang)); if (he) u.voice = he;
+    u.onend = u.onerror = () => res();
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });
+}
+async function speak(text) {
+  text = ttsText(text);
+  if (!text || !call) return;
+  if (!ttsBroken) {
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      const r = await fetch(SB_URL + '/functions/v1/tts', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + (session ? session.access_token : '') }, body: JSON.stringify({ text }) });
+      if (r.ok) {
+        const url = URL.createObjectURL(await r.blob());
+        if (!call) return;
+        await new Promise(res => { player.onended = player.onerror = () => res(); player.src = url; player.play().catch(() => res()); call.stopAudio = res; });
+        URL.revokeObjectURL(url);
+        return;
+      }
+      let code = ''; try { code = (await r.json()).error; } catch (e) {}
+      ttsBroken = true;
+      callNote(code === 'missing_tts_key' ? 'הקול של ElevenLabs עוד לא מחובר (חסר ELEVENLABS_API_KEY ב-Supabase), אז בינתיים הדפדפן מקריא.' : 'הקול של ElevenLabs לא זמין כרגע, אז בינתיים הדפדפן מקריא.');
+    } catch (e) { ttsBroken = true; }
+  }
+  if (call) await speakBrowser(text);
+}
+function listen() {
+  return new Promise(res => {
+    const rec = new SR();
+    rec.lang = 'he-IL'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    let fin = '', err = '';
+    rec.onresult = e => {
+      let interim = ''; fin = '';
+      for (let i = 0; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript; else interim += e.results[i][0].transcript; }
+      setCap((fin + ' ' + interim).trim(), true);
+    };
+    rec.onerror = e => { err = e.error; };
+    rec.onend = () => { if (call && call.rec === rec) call.rec = null; res({ text: fin.trim(), err }); };
+    call.rec = rec;
+    try { rec.start(); } catch (e) { res({ text: '', err: 'start' }); }
+  });
+}
+const waitUnmute = () => new Promise(res => { const t = setInterval(() => { if (!call || call.state !== 'muted') { clearInterval(t); res(); } }, 200); });
+async function callLoop() {
+  let fails = 0;
+  while (call) {
+    if (call.state === 'muted') { await waitUnmute(); continue; }
+    setCallState('listen'); setCap('');
+    const { text, err } = await listen();
+    if (!call) return;
+    if (call.state === 'muted') continue;
+    if (err === 'not-allowed' || err === 'service-not-allowed') { setCallState('think'); $('call-state').textContent = 'אין גישה למיקרופון'; setCap('צריך לאשר לאתר גישה למיקרופון בדפדפן, ואז להתחיל שיחה מחדש.'); return; }
+    if (!text) { if (err && err !== 'no-speech' && err !== 'aborted' && ++fails >= 4) { $('call-state').textContent = 'לא מצליחה לשמוע'; setCap('זיהוי הדיבור בדפדפן לא עובד כרגע. כדאי לבדוק את החיבור לאינטרנט ולנסות שוב.'); return; } continue; }
+    fails = 0;
+    setCallState('think');
+    const r = await send(text, true);
+    if (!call) return;
+    const reply = r ? r.reply : 'סליחה, משהו השתבש אצלי. אפשר לחזור על זה?';
+    if (reply) { setCallState('speak'); setCap(reply); await speak(reply); }
+    if (!call) return;
+    if (ended) { setTimeout(() => endCall(), 400); return; }
+  }
+}
+async function startCall() {
+  if (call || busy) return;
+  if (!SR) { chat = [{ role: 'error', content: 'שיחה קולית עובדת בדפדפן כרום או אדג׳ (במחשב ובאנדרואיד) ובספארי באייפון. הדפדפן הזה לא תומך בזיהוי דיבור.' }]; renderChat(); return; }
+  player.src = silentWav(); player.play().catch(() => {});           // unlock audio on this click
+  if (window.speechSynthesis) speechSynthesis.getVoices();
+  chat = []; vars = null; ended = false; renderVars(); lockComposer();
+  api = [{ role: 'user', content: '[הלקוח התקשר למוקד]' }, { role: 'assistant', content: FIRST }];
+  chat.push({ role: 'tool', content: 'שיחה קולית התחילה' }, { role: 'assistant', content: FIRST });
+  renderChat();
+  call = { state: 'speak', started: Date.now(), rec: null };
+  callNote(ttsBroken ? 'הקול של ElevenLabs לא זמין, אז הדפדפן מקריא.' : '');
+  $('call-mute').setAttribute('aria-pressed', 'false'); $('call-mute').textContent = 'השתקה';
+  $('call').hidden = false; $('call-time').textContent = '00:00';
+  call.timer = setInterval(() => { if (!call) return; const s = Math.floor((Date.now() - call.started) / 1000); $('call-time').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }, 500);
+  setTimeout(() => $('call-end').focus(), 50);
+  setCallState('speak'); setCap(FIRST);
+  await speak(FIRST);
+  if (call) callLoop();
+}
+function endCall() {
+  if (!call) return;
+  const c = call; call = null;
+  clearInterval(c.timer);
+  try { if (c.rec) c.rec.abort(); } catch (e) {}
+  try { player.pause(); } catch (e) {}
+  if (c.stopAudio) c.stopAudio();
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  $('call').hidden = true;
+  chat.push({ role: 'tool', content: 'השיחה הקולית הסתיימה' }); renderChat();
+  $('call-start').focus();
+}
+$('call-start').addEventListener('click', startCall);
+$('call-end').addEventListener('click', endCall);
+$('call-mute').addEventListener('click', () => {
+  if (!call) return;
+  const on = call.state !== 'muted';
+  $('call-mute').setAttribute('aria-pressed', String(on)); $('call-mute').textContent = on ? 'ביטול השתקה' : 'השתקה';
+  if (on) { setCallState('muted'); setCap(''); try { if (call.rec) call.rec.abort(); } catch (e) {} }
+  else setCallState('listen');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && call) endCall(); });
+
+$('p-toggle').addEventListener('click', () => {
+  const open = $('prompt').hidden;
+  $('prompt').hidden = !open;
+  $('p-toggle').setAttribute('aria-expanded', String(open));
+  if (open) { $('p-text').value = getPrompt(); $('p-note').textContent = 'כאן מאמנים את הבוט: משנים הנחיות, שומרים, ובודקים בשיחה חדשה.'; }
+});
+$('p-save').addEventListener('click', () => {
+  try { localStorage.setItem('ai-bot-prompt-v2', $('p-text').value.trim() || DEFAULT_PROMPT); } catch (e) {}
+  $('p-note').textContent = 'נשמר. ההנחיות החדשות יפעלו מההודעה הבאה.';
+});
+$('p-reset').addEventListener('click', () => {
+  try { localStorage.removeItem('ai-bot-prompt-v2'); } catch (e) {}
+  $('p-text').value = DEFAULT_PROMPT; $('p-note').textContent = 'חזרנו להנחיות המקוריות.';
+});
+$('logout').addEventListener('click', async () => { endCall(); try { await sb.auth.signOut(); } catch (e) {} chat = []; api = []; vars = null; ended = false; location.hash = ''; });
+
+async function route() {
+  const h = location.hash;
+  let session = null;
+  try { if (sb) session = (await sb.auth.getSession()).data.session; } catch (e) {}
+  if ((h === '#dashboard' || h === '#prompts' || h === '#loading') && !session) { history.replaceState(null, '', location.pathname); return route(); }
+  if (!h.startsWith('#') && session) { location.hash = 'dashboard'; return; }
+  const isLoading = h === '#loading', isDash = h === '#dashboard' || h === '#prompts';
+  login.hidden = isLoading || isDash; loading.hidden = !isLoading; dash.hidden = !isDash;
+  if (isLoading) runLoader(); else clearInterval(timer);
+  if (isDash) { showView(h === '#prompts' ? 'prompts' : 'home'); loadProfile(); }
+  if (!isLoading && !isDash) pass.value = '';
+  window.scrollTo(0, 0);
+}
+setInterval(() => { if (!dash.hidden && !$('v-home').hidden) renderGreet(); }, 1000);
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>
